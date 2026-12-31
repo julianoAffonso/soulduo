@@ -360,6 +360,7 @@ def avulsos():
     hoje = datetime.date.today().isoformat()
     (SAIDA / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"<url><loc>{SITE}/{s}</loc><lastmod>{hoje}</lastmod></url>\n" for s, _ in slugs) + "</urlset>\n")
+    (SAIDA / "CNAME").write_text(SITE.split("//")[1] + "\n")  # o domínio no GitHub Pages
     (SAIDA / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     (SAIDA / "site.webmanifest").write_text(json.dumps({"name": "Soul Duo", "short_name": "Soul Duo", "lang": "pt-BR", "start_url": "./", "display": "browser", "background_color": "#121212", "theme_color": "#121212",
         "icons": [{"src": f"img/icone-{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)]}, ensure_ascii=False, indent=1) + "\n")
