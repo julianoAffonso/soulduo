@@ -1,0 +1,101 @@
+# título | artista (as nacionais vêm depois da linha "== nacional")
+Another Brick in the Wall | Pink Floyd
+Suspicious Minds | Elvis Presley
+All My Loving | The Beatles
+Heroes | David Bowie
+Don't Get Me Wrong | Pretenders
+You Are the One | a-ha
+Come As You Are | Nirvana
+Mama, I'm Coming Home | Ozzy Osbourne
+Suedehead | Morrissey
+29 Palms | Robert Plant
+Candy | Iggy Pop
+Don't You (Forget About Me) | Simple Minds
+To Be With You | Mr. Big
+Losing My Religion | R.E.M.
+Use Somebody | Kings of Leon
+In the End | Linkin Park
+Beds Are Burning | Midnight Oil
+Have You Ever Seen the Rain | Creedence Clearwater Revival
+Venus | Shocking Blue
+I Want to Break Free | Queen
+Like a Stone | Audioslave
+Man in the Box | Alice in Chains
+A Little Respect | Erasure
+Billie Jean | Michael Jackson
+Under Pressure | Queen e David Bowie
+Help! | The Beatles
+Ticket to Ride | The Beatles
+Everybody Wants to Rule the World | Tears for Fears
+Hey Tonight | Creedence Clearwater Revival
+Ventura Highway | America
+Who'll Stop the Rain | Creedence Clearwater Revival
+With or Without You | U2
+Better Be Home Soon | Crowded House
+Creep | Radiohead
+Black | Pearl Jam
+Take on Me | a-ha
+Plush | Stone Temple Pilots
+What's Up? | 4 Non Blondes
+Never Tear Us Apart | INXS
+Hunting High and Low | a-ha
+Dust in the Wind | Kansas
+Over My Shoulder | Mike + The Mechanics
+Love Me Two Times | The Doors
+Wild Horses | The Rolling Stones
+Wicked Game | Chris Isaak
+The One I Love | R.E.M.
+Honky Tonk Women | The Rolling Stones
+Listen to the Music | The Doobie Brothers
+Alma Matters | Morrissey
+I Still Haven't Found What I'm Looking For | U2
+Psycho Killer | Talking Heads
+Sex on Fire | Kings of Leon
+Show Me the Way | Peter Frampton
+Overkill | Colin Hay
+A Hard Day's Night | The Beatles
+Crazy Little Thing Called Love | Queen
+Every Breath You Take | The Police
+== nacional
+À Sua Maneira | Capital Inicial
+Carla | LS Jack
+Pescador de Ilusões | O Rappa
+O Segundo Sol | Cássia Eller
+Agora Só Falta Você | Rita Lee
+Sonífera Ilha | Titãs
+Por Onde Andei | Nando Reis
+Anna Júlia | Los Hermanos
+Segredos | Frejat
+Tempo Perdido | Legião Urbana
+Whisky a Go-Go | Roupa Nova
+Eu Sei | Legião Urbana
+Fogo e Paixão | Wando
+Rádio Blá | Lobão
+Há Tempos | Legião Urbana
+Me Diga | Nando Reis
+O Passageiro | Capital Inicial
+Pais e Filhos | Legião Urbana
+Fixação | Kid Abelha
+O Astronauta de Mármore | Nenhum de Nós
+Vou Deixar | Skank
+I Saw You Saying | Raimundos
+Malandragem | Cássia Eller
+Meu Erro | Os Paralamas do Sucesso
+Do Seu Lado | Jota Quest
+Não Olhe pra Trás | Capital Inicial
+Toda Forma de Amor | Lulu Santos
+Mil e Uma Noites de Amor | Pepeu Gomes
+O Pão da Minha Prima | Raimundos
+Cowboy Fora da Lei | Raul Seixas
+Anunciação | Alceu Valença
+Um Certo Alguém | Lulu Santos
+Ainda É Cedo | Legião Urbana
+All Star | Cássia Eller
+À Francesa | Marina Lima
+Acima do Sol | Skank
+Admirável Chip Novo | Pitty
+Até Quando Esperar | Plebe Rude
+Camila, Camila | Nenhum de Nós
+Ciúme | Ultraje a Rigor
+Envelheço na Cidade | Ira!
+Eu Quero Sempre Mais | Ira! e Pitty

@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Testa o site inteiro neste computador, sem mandar nada para o Google Forms de verdade.
+
+Precisa do Playwright (pip install playwright) e do Node. Uso: python3 testes/site.py [pasta para as fotos]
+"""
+import http.server, json, os, pathlib, re, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import xml.dom.minidom
+from playwright.sync_api import sync_playwright
+
+RAIZ = pathlib.Path(__file__).parent.parent; DOCS = RAIZ / "docs"; FOTOS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+falhas, recebidos, recusa = [], [], [False]
+def confere(ok, texto):
+    print("ok " if ok else "FALHOU", texto); ok or falhas.append(texto)
+
+class Site(http.server.SimpleHTTPRequestHandler):  # serve /videos a partir de videos.html, como o GitHub Pages, dentro de uma subpasta
+    def __init__(self, *a): super().__init__(*a, directory=str(DOCS))
+    def translate_path(self, p):
+        p = p.split("?")[0].split("#")[0]; p = p[len("/soulduo"):] if p.startswith("/soulduo") else p
+        f = super().translate_path(p or "/"); return f if os.path.exists(f) else f + ".html"
+    def log_message(self, *a): pass
+class Google(http.server.BaseHTTPRequestHandler):
+    def do_POST(self):
+        recebidos.append(urllib.parse.parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())); self.send_response(400 if recusa[0] else 200); self.end_headers()
+        self.wfile.write("Obrigado! Recebemos sua solicitação".encode())
+    def log_message(self, *a): pass
+for porta, c in ((8790, Site), (8789, Google)): threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", porta), c).serve_forever, daemon=True).start()
+BASE = "http://127.0.0.1:8790/soulduo/"
+
+# ---------- arquivos ----------
+paginas = [f for f in DOCS.glob("*.html") if f.name not in ("404.html", "inicio.html")]; titulos, descs = set(), set()
+for f in paginas:
+    h = f.read_text(); t = re.search("<title>(.*?)</title>", h)[1]; d = re.search('name="description" content="(.*?)"', h)[1]; titulos.add(t); descs.add(d)
+    confere(len(t) <= 70 and 70 <= len(d) <= 165, f"{f.name}: título com {len(t)} letras e descrição com {len(d)}")
+    confere(h.count("<h1") == 1 and 'rel="canonical"' in h, f"{f.name}: um h1 e endereço oficial")
+    json.loads(re.search('ld\\+json">(.*?)</script>', h, re.S)[1])
+    for l in set(re.findall('(?:href|src)="([^":#?]+)[^":]*"', h)):
+        if not l.startswith("http"): confere((DOCS / l).exists() or (DOCS / (l + ".html")).exists(), f"{f.name}: {l} existe") if not ((DOCS / l).exists() or (DOCS / (l + ".html")).exists()) else None
+confere(len(titulos) == len(descs) == len(paginas), "títulos e descrições sem repetição")
+mapa = [n.firstChild.data for n in xml.dom.minidom.parse(str(DOCS / "sitemap.xml")).getElementsByTagName("loc")]
+confere(sorted(m.rsplit("/", 1)[1] or "index" for m in mapa) == sorted(f.stem for f in paginas), "mapa do site com todas as páginas")
+
+# ---------- Worker ----------
+w = subprocess.Popen(["npx", "--yes", "wrangler@4.177.0", "dev", "--port", "8788", "--ip", "127.0.0.1", "--var", "FORM:http://127.0.0.1:8789/", "--var", "ORIGEM_TESTE:http://127.0.0.1:8790"], cwd=RAIZ / "worker", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True, env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
+threading.Thread(target=lambda: [None for _ in w.stdout], daemon=True).start()
+def manda(d, origem="http://127.0.0.1:8790", ip=None):
+    r = urllib.request.Request("http://127.0.0.1:8788/", json.dumps(d).encode(), {"Content-Type": "application/json", **({"Origin": origem} if origem else {}), **({"CF-Connecting-IP": ip} if ip else {})})
+    try: return urllib.request.urlopen(r, timeout=15).status
+    except urllib.error.HTTPError as x: return x.code
+try:
+    for _ in range(60):
+        try: urllib.request.urlopen("http://127.0.0.1:8788/", timeout=2)
+        except urllib.error.HTTPError: break
+        except Exception: time.sleep(.5)
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome"); erros = []
+        def aba(larg, alt, **k):
+            c = b.new_context(viewport={"width": larg, "height": alt}, **k); pg = c.new_page(); pg.add_init_script("addEventListener('DOMContentLoaded', () => { const f = document.querySelector('#pedido'); if (f) f.action = 'http://127.0.0.1:8788/'; })"); pg.on("pageerror", lambda e: erros.append(str(e))); pg.on("response", lambda r: erros.append(f"{r.status} {r.url}") if r.status >= 400 and "8790" in r.url else None); return pg
+        for larg, alt in ((320, 640), (390, 844), (820, 1180), (1440, 900)):
+            pg = aba(larg, alt, reduced_motion="reduce"); sobra = []
+            for f in paginas:
+                pg.goto(BASE + ("" if f.stem == "index" else f.stem)); pg.evaluate("document.fonts.ready")
+                if pg.evaluate("document.documentElement.scrollWidth > innerWidth"): sobra.append(f.stem)
+                if FOTOS and larg in (390, 1440): pg.screenshot(path=str(FOTOS / f"{f.stem}-{larg}.png"), full_page=True)
+            confere(not sobra, f"{larg}px: nada passa da largura {sobra or ''}")
+            if larg == 390:
+                peq = pg.evaluate("[...document.querySelectorAll('a,button,summary')].filter(a=>a.offsetParent&&!a.closest('p')&&a.getBoundingClientRect().height<43).map(a=>a.innerText)"); confere(not peq, f"alvos de toque com 44px {peq or ''}")
+        # marca músicas, filtra e leva para o pedido
+        pg = aba(390, 844); pg.goto(BASE + "repertorio"); pg.fill("#busca", "legiao"); n = pg.locator("#musicas li:visible").count(); confere(n == 5, f"busca sem acento acha Legião Urbana ({n})")
+        pg.locator("#musicas li:visible button").first.click(); pg.fill("#busca", "xyz"); confere(pg.locator("#nada").is_visible(), "busca vazia oferece o formulário"); pg.fill("#busca", "")
+        pg.locator("[name=g][value=nacional]").check(); confere(pg.locator("#musicas li:visible").count() == 42, "filtro de nacionais"); pg.locator(".sacola a").click()
+        confere(pg.locator("#escolhidas li").count() == 1, "música marcada aparece no pedido")
+        pg.click("[type=submit]"); confere(pg.locator(".erro:not(:empty)").count() == 9 and pg.evaluate("document.activeElement.name") == "evento", "pedido vazio aponta os 9 campos e volta ao primeiro")
+        for t in ("Casamento", "3 horas", "De 51 a 100", "Cerimônia", "Festa"): pg.locator(".opcoes label", has_text=re.compile(f"^{t}$")).click()
+        pg.fill("#data", "2027-05-15"); pg.fill("#hora", "19:30"); pg.fill("#cidade", "São Paulo, Pinheiros"); pg.fill("#nome", "Pessoa de Teste"); pg.fill("#whatsapp", "(11) 91234-5678"); pg.fill("#email", "errado"); pg.fill("#obs", "Só um teste"); pg.click("[type=submit]")
+        confere(pg.evaluate("document.activeElement.id") == "email" and not recebidos, "e-mail errado não é enviado"); pg.fill("#email", "teste@example.com")
+        recusa[0] = True; pg.click("[type=submit]"); pg.wait_for_selector("#resposta a"); confere("wa.me" in pg.get_attribute("#resposta a", "href") and "15/05/2027" in urllib.parse.unquote(pg.get_attribute("#resposta a", "href")), "se o envio falha, oferece o WhatsApp com os dados"); recusa[0] = False; recebidos.clear()
+        pg.click("[type=submit]"); pg.wait_for_selector("#pronto:not([hidden])"); r = recebidos[-1]
+        confere(r["entry.231860065"] == ["Casamento"] and r["entry.341445365"] == ["Cerimônia", "Festa"] and r["entry.962179176_month"] == ["5"] and r["entry.1286111646_minute"] == ["30"] and "Legião Urbana" in r["entry.1967820590"][0] and r["pageHistory"] == ["0,1,2,3"], "o pedido chega completo ao formulário")
+        (pathlib.Path(FOTOS or "/tmp") / "enviado.json").write_text(json.dumps(r))
+        pg.goto(BASE + "musica-para-casamento"); pg.locator(".final a").first.click(); confere(pg.locator("[value=Casamento]").is_checked(), "página de casamento já marca o tipo de evento")
+        pg.goto(BASE + "videos"); pg.locator("[data-video]").nth(1).click(); confere("youtube-nocookie" in pg.locator(".video iframe").first.get_attribute("src"), "vídeo abre na página")
+        confere(not erros, f"sem erros nas páginas {erros[:4] or ''}"); b.close()
+    bom = {"evento": "Casamento", "data": "2027-05-15", "hora": "19:30", "duracao": "3 horas", "cidade": "SP", "convidados": "Até 50", "nome": "T", "whatsapp": "11912345678", "email": "a@b.co"}; n = len(recebidos)
+    confere([manda(bom, None), manda(bom, "https://outro.com")] == [403, 403], "Worker recusa outros sites")
+    confere([manda({**bom, "evento": "x"}, ip="1.1.1.1"), manda({**bom, "data": "2020-01-01"}, ip="1.1.1.1"), manda({**bom, "data": "2027-02-31"}, ip="1.1.1.1"), manda({**bom, "nome": ["a", "b"]}, ip="1.1.1.1")] == [422] * 4, "Worker recusa dados inválidos")
+    confere(manda({**bom, "site": "spam"}, ip="2.2.2.2") == 200 and len(recebidos) == n, "robô que preenche o campo escondido é ignorado")
+    confere(429 in [manda({**bom, "evento": "x"}, ip="3.3.3.3") for _ in range(9)], "Worker limita pedidos em sequência")
+finally: os.killpg(w.pid, signal.SIGTERM)
+print("FALHOU: " + "; ".join(falhas) if falhas else "tudo certo"); sys.exit(bool(falhas))
