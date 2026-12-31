@@ -8,7 +8,7 @@ import datetime, html, json, pathlib, re, urllib.parse
 RAIZ = pathlib.Path(__file__).parent
 SAIDA = RAIZ / "docs"
 SITE = "https://www.soulduo.com.br"
-API = (RAIZ / "worker/endereco.txt").read_text().strip()
+API = (RAIZ / "conteudo/orcamento.txt").read_text().strip()
 FONE, FONE_TXT, EMAIL = "551151960156", "(11) 5196-0156", "oi@soulduo.com.br"
 INSTA, CANAL = "https://www.instagram.com/_soulduo/", "https://www.youtube.com/channel/UC963UqGzeW97DLnYmkCwj5w"
 LISTA = "https://open.spotify.com/playlist/4IQg83tN66cXUM7YmUhifU"

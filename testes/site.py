@@ -7,7 +7,7 @@ import http.server, json, os, pathlib, re, signal, subprocess, sys, threading, t
 import xml.dom.minidom
 from playwright.sync_api import sync_playwright
 
-RAIZ = pathlib.Path(__file__).parent.parent; DOCS = RAIZ / "docs"; FOTOS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+RAIZ = pathlib.Path(__file__).resolve().parent.parent; DOCS = RAIZ / "docs"; FOTOS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 falhas, recebidos, recusa = [], [], [False]
 def confere(ok, texto):
     print("ok " if ok else "FALHOU", texto); ok or falhas.append(texto)
@@ -39,8 +39,9 @@ confere(len(titulos) == len(descs) == len(paginas), "títulos e descrições sem
 mapa = [n.firstChild.data for n in xml.dom.minidom.parse(str(DOCS / "sitemap.xml")).getElementsByTagName("loc")]
 confere(sorted(m.rsplit("/", 1)[1] or "index" for m in mapa) == sorted(f.stem for f in paginas), "mapa do site com todas as páginas")
 
-# ---------- Worker ----------
-w = subprocess.Popen(["npx", "--yes", "wrangler@4.177.0", "dev", "--port", "8788", "--ip", "127.0.0.1", "--var", "FORM:http://127.0.0.1:8789/", "--var", "ORIGEM_TESTE:http://127.0.0.1:8790"], cwd=RAIZ / "worker", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True, env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
+# ---------- Worker (fica no projeto privado, ao lado deste) ----------
+WORKER = RAIZ.parent / "soulduo-contrato/orcamento"
+w = subprocess.Popen(["npx", "--yes", "wrangler@4.177.0", "dev", "--port", "8788", "--ip", "127.0.0.1", "--var", "FORM:http://127.0.0.1:8789/", "--var", "ORIGEM_TESTE:http://127.0.0.1:8790"], cwd=WORKER, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True, env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
 threading.Thread(target=lambda: [None for _ in w.stdout], daemon=True).start()
 def manda(d, origem="http://127.0.0.1:8790"):
     r = urllib.request.Request("http://127.0.0.1:8788/", json.dumps(d).encode(), {"Content-Type": "application/json", **({"Origin": origem} if origem else {})})
@@ -86,7 +87,7 @@ try:
         confere(not erros, f"sem erros nas páginas {erros[:4] or ''}"); b.close()
     # o limite de 5 por minuto vale para tudo o que vem deste computador, então os dados inválidos são testados direto na função
     casos = [{**bom, "evento": "x"}, {**bom, "data": "2020-01-01"}, {**bom, "data": "2027-02-31"}, {**bom, "hora": "25:00"}, {**bom, "nome": ["a", "b"]}, {**bom, "whatsapp": "123"}, {**bom, "obs": "x" * 2001}, bom]
-    js = f"import {{ monta }} from {json.dumps(str(RAIZ / 'worker/orcamento.js'))}; console.log(JSON.stringify({json.dumps(casos)}.map(c => monta(c).erro || 'ok')))"
+    js = f"import {{ monta }} from {json.dumps(str(WORKER / 'orcamento.js'))}; console.log(JSON.stringify({json.dumps(casos)}.map(c => monta(c).erro || 'ok')))"
     r = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True).stdout)
     confere(r == ["evento", "data", "data", "hora", "nome", "whatsapp", "obs", "ok"], f"Worker recusa dados inválidos {r}")
     confere(429 in [manda({**bom, "evento": "x"}) for _ in range(9)], "Worker limita pedidos em sequência")
