@@ -12,7 +12,7 @@ Depois rode `python3 construir.py`, confira com `python3 testes/site.py` (precis
 
 ## Pedido de orçamento
 
-`worker/orcamento.js` confere os dados e grava no Google Forms da dupla. Nada é guardado no Cloudflare nem aqui. Não usa issues do GitHub porque elas mostrariam os dados dos clientes.
+`worker/orcamento.js` confere os dados e grava no Google Forms da dupla e, com o banco ligado (`DB`), no painel de contratos, que é privado. Nenhum dado de cliente fica aqui. Não usa issues do GitHub porque elas mostrariam os dados dos clientes.
 
 Se mudar uma pergunta ou opção no Google Forms, mude também `CAMPOS` no Worker e o formulário em `construir.py`. Para publicar: `cd worker && npx wrangler deploy`.
 

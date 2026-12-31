@@ -1,6 +1,6 @@
-// Recebe o pedido de orçamento, confere e grava no Google Forms do Soul Duo.
-// Se o envio de e-mail estiver ligado (ver README), manda também o pedido completo para a dupla.
-// Não guarda nada: nenhum dado de cliente fica no Cloudflare nem neste repositório.
+// Recebe o pedido de orçamento, confere e grava no Google Forms do Soul Duo e no banco do painel de contratos,
+// que é privado e pede senha. Se o envio de e-mail estiver ligado (ver README), manda também o pedido para a dupla.
+// Nenhum dado de cliente fica neste repositório.
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSea9B1My4PMsmoohNr9NUL6ZAatJfoq2lklDtblC3oDUaUZhQ/formResponse';
 const SITES = ['https://www.soulduo.com.br', 'https://soulduo.com.br', 'https://julianoaffonso.github.io'];
 
@@ -54,6 +54,13 @@ export function carta(d) {
   return { subject: `Orçamento: ${linha(d.evento)}, ${dia}, ${linha(d.nome)}`.slice(0, 180), text: `${corpo}\n\nResponder no WhatsApp: https://wa.me/${fone}\nPara responder por e-mail, é só responder esta mensagem.` };
 }
 
+/** Guarda só os campos conhecidos, para o painel fazer o contrato sem ninguém digitar de novo. */
+export async function guarda(db, d) {
+  if (!db) return false;
+  const q = Object.fromEntries(Object.keys(CAMPOS).filter(c => d[c]?.length).map(c => [c, Array.isArray(d[c]) && c === 'momentos' ? d[c] : [d[c]].flat()[0].trim()]));
+  try { await db.prepare('INSERT INTO orcamentos (criado, dados) VALUES (?, ?)').bind(new Date().toISOString(), JSON.stringify(q)).run(); return true; } catch (e) { console.error('o painel não guardou', e.message); return false; }
+}
+
 export default {
   async fetch(req, env) {
     const origem = req.headers.get('Origin'), daqui = SITES.includes(origem) || !!origem && origem === env.ORIGEM_TESTE;
@@ -86,8 +93,8 @@ export default {
       if (r.ok && t.includes('Recebemos sua solicita')) return true;
       console.error('o Google Forms recusou', r.status);
     } catch (e) { console.error('sem resposta do Google Forms', e.name); } return false; };
-    // basta um dos dois dar certo para o pedido não se perder
-    if ((await Promise.all([noForms(), porEmail()])).some(Boolean)) return fim(200, { ok: true });
+    // basta um deles dar certo para o pedido não se perder
+    if ((await Promise.all([noForms(), porEmail(), guarda(env.DB, d)])).some(Boolean)) return fim(200, { ok: true });
     return fim(502, { erro: 'envio' });
   },
 };
