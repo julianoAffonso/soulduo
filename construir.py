@@ -135,6 +135,7 @@ def faq_ld(chaves):
 
 # ---------- pedaços ----------
 SETA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'
+ICONE_ZAP = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>'
 PLAY = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>'
 
 
@@ -147,7 +148,7 @@ def video(v, grande=False):
 
 def musica(m, artista=False):
     t, a, g = m
-    return f'<li data-g="{g}"><button type="button" class="musica" aria-pressed="false" data-m="{e(t)}, {e(a)}"><span>{e(t)}</span>{f" <small>{e(a)}</small>" if artista else ""}</button></li>'
+    return f'<li data-g="{g}"><button type="button" class="musica" aria-pressed="false" data-m="{e(t)}, {e(a)}"><span data-t="{e(t)}">{e(t)}</span>{f" <small>{e(a)}</small>" if artista else ""}</button></li>'
 
 
 def faq(chaves):
@@ -158,13 +159,14 @@ def faq(chaves):
 def final(tipo=""):
     q = f"?evento={urllib.parse.quote(tipo)}" if tipo else ""
     return f'''<section class="faixa vermelho"><div class="largura final"><h2>Conte como vai ser o seu evento</h2><p>Você preenche em poucos minutos e recebe uma proposta feita para ele.</p>
-<div class="acoes"><a class="botao preto" href="fale-conosco{q}">Solicitar orçamento {SETA}</a><a class="botao contorno" href="{ZAP}">Falar no WhatsApp</a></div></div></section>'''
+<div class="acoes"><a class="botao preto" href="fale-conosco{q}">Solicitar orçamento {SETA}</a><a class="botao zap" href="{ZAP}">{ICONE_ZAP} Chamar no WhatsApp</a></div></div></section>'''
 
 
 def molde(slug, titulo, desc, corpo, ld, nome=""):
     url = f"{SITE}/{slug}"
     menu = "".join(f'<a href="{s}"{" aria-current=page" if s == slug else ""}{c}>{t}</a>' for s, t, c in
                    (("videos", "Vídeos", ""), ("repertorio", "Repertório", ""), ("fale-conosco", "Orçamento", ' class="pedir"')))
+    menu += f'<a class="zap" href="{ZAP}" aria-label="WhatsApp">{ICONE_ZAP}<span>WhatsApp</span></a>'
     if nome:
         ld = ld + [migalhas_ld(slug, nome)]
     dados = json.dumps({"@context": "https://schema.org", "@graph": ld}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -189,7 +191,7 @@ def molde(slug, titulo, desc, corpo, ld, nome=""):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Soul Duo: pop e rock acústico para o seu evento">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#121212">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="img/icone-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="img/icone-180.png">
@@ -227,10 +229,11 @@ def inicio():
     titulo = "Soul Duo | Pop e rock acústico para eventos em São Paulo e ABC"
     desc = "Música ao vivo para casamentos, aniversários e eventos corporativos em São Paulo e no ABC. Clássicos dos anos 60 a 2010 com voz, violão e percussão."
     perguntas = ["preco", "duracao", "regiao", "musica", "som", "contrato"]
-    molde("", titulo, desc, f'''<section class="abre"><div class="largura">
+    molde("", titulo, desc, f'''<section class="abre preto palco"><canvas class="cordas" aria-hidden="true"></canvas><div class="largura">
 <div class="texto"><h1>Pop e rock em versões acústicas para o seu evento</h1>
 <p class="chamada">Clássicos nacionais e internacionais dos anos 60 a 2010, com voz, violão e percussão. Em São Paulo e no ABC.</p>
-<div class="acoes"><a class="botao" href="fale-conosco">Solicitar orçamento {SETA}</a><a class="botao contorno" href="#ouvir">Ouvir a dupla</a></div></div>
+<div class="acoes"><a class="botao" href="fale-conosco">Solicitar orçamento {SETA}</a><a class="botao zap" href="{ZAP}">{ICONE_ZAP} Chamar no WhatsApp</a></div>
+<div class="extras"><a class="seta" href="#ouvir">Ouvir a dupla</a><button type="button" class="som" aria-pressed="false" hidden><i aria-hidden="true"></i><span>Tocar as cordas</span></button></div></div>
 <div class="tambor" aria-hidden="true"><i></i><i></i><i></i><img src="img/soul-duo.webp" width="470" height="500" alt="" fetchpriority="high"></div>
 </div></section>
 <section class="faixa preto"><div class="largura">
@@ -248,7 +251,7 @@ def inicio():
 
 def videos():
     titulo, desc = "Vídeos do Soul Duo: covers acústicos de pop e rock", "Assista ao Soul Duo tocando Queen, a-ha, R.E.M., Nirvana, Creedence e outros clássicos em versões acústicas, com voz, violão e percussão."
-    molde("videos", titulo, desc, f'''<section class="titulo"><div class="largura"><h1>Vídeos</h1><p class="chamada">Gravações de estúdio e ao vivo, com voz, violão e percussão.</p></div></section>
+    molde("videos", titulo, desc, f'''<section class="titulo preto palco"><canvas class="cordas" aria-hidden="true"></canvas><div class="largura"><h1>Vídeos</h1><p class="chamada">Gravações de estúdio e ao vivo, com voz, violão e percussão.</p></div></section>
 <section class="faixa curta"><div class="largura">{video(RESUMO, True)}<h2 class="espaco">Covers acústicos</h2><div class="videos">{"".join(map(video, VIDEOS))}</div>
 <p class="depois"><a class="seta" href="{CANAL}">Ver o canal no YouTube {SETA}</a></p></div></section>{final()}''', pagina_ld("videos", titulo, desc) + [video_ld(v) for v in [RESUMO] + VIDEOS], "Vídeos")
 
@@ -260,7 +263,7 @@ def repertorio():
     ordem = sorted(MUSICAS, key=lambda m: re.sub(r"\W", "", __import__("unicodedata").normalize("NFD", m[0]).encode("ascii", "ignore").decode()).lower())
     itens = {"@type": "ItemList", "name": "Repertório do Soul Duo", "numberOfItems": len(ordem), "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "item": {"@type": "MusicComposition", "name": m[0]}} for i, m in enumerate(ordem)]}
-    molde("repertorio", titulo, desc, f'''<section class="titulo"><div class="largura"><h1>Repertório</h1><p class="chamada">Pop e rock nacional e internacional, dos anos 60 a 2010. Toque nas músicas que você quer no evento e elas vão junto com o pedido.</p></div></section>
+    molde("repertorio", titulo, desc, f'''<section class="titulo preto palco"><canvas class="cordas" aria-hidden="true"></canvas><div class="largura"><h1>Repertório</h1><p class="chamada">Pop e rock nacional e internacional, dos anos 60 a 2010. Toque nas músicas que você quer no evento e elas vão junto com o pedido.</p></div></section>
 <section class="faixa preto"><div class="largura">
 <div class="filtros"><div class="busca"><label for="busca">Buscar música ou artista</label><input id="busca" type="search" autocomplete="off"></div>
 <fieldset><legend class="oculto">Mostrar</legend><label><input type="radio" name="g" value="" checked><span>Todas ({len(ordem)})</span></label><label><input type="radio" name="g" value="nacional"><span>Nacionais ({n})</span></label><label><input type="radio" name="g" value="internacional"><span>Internacionais ({len(ordem) - n})</span></label></fieldset></div>
@@ -275,7 +278,7 @@ def evento(slug, v):
     blocos = "".join(f'<li><h3>{e(t)}</h3><p>{e(d)}</p><ul class="exemplos">{"".join(f"<li>{e(POR_NOME[m][0])} <small>{e(POR_NOME[m][1])}</small></li>" for m in ms)}</ul></li>' for t, d, ms in v["blocos"])
     q = urllib.parse.quote(v["tipo"])
     serv = {"@type": "Service", "name": v["h1"], "serviceType": "Música ao vivo", "description": v["desc"], "provider": {"@id": f"{SITE}/#soulduo"}, "areaServed": BANDA["areaServed"], "url": f"{SITE}/{slug}"}
-    molde(slug, v["titulo"], v["desc"], f'''<section class="titulo"><div class="largura"><h1>{e(v["h1"])}</h1><p class="chamada">{e(v["chamada"])}</p>
+    molde(slug, v["titulo"], v["desc"], f'''<section class="titulo preto palco"><canvas class="cordas" aria-hidden="true"></canvas><div class="largura"><h1>{e(v["h1"])}</h1><p class="chamada">{e(v["chamada"])}</p>
 <div class="acoes"><a class="botao" href="fale-conosco?evento={q}">Solicitar orçamento {SETA}</a><a class="botao contorno" href="videos">Ver vídeos</a></div></div></section>
 <section class="faixa preto"><div class="largura"><div class="cabeca"><h2>{e(v["sub"])}</h2>{"".join(f"<p>{e(t)}</p>" for t in v["texto"])}</div><ul class="momentos">{blocos}</ul>
 <p class="depois"><a class="seta" href="repertorio">Escolher as músicas no repertório {SETA}</a></p></div></section>
@@ -295,7 +298,7 @@ def opcoes(nome, rotulo, itens, tipo="radio", obrig=True, dica=""):
 
 def orcamento():
     titulo, desc = "Orçamento de música ao vivo para evento | Soul Duo", "Peça um orçamento ao Soul Duo: conte a data, o local e o tipo do evento e receba uma proposta personalizada. Casamentos, festas e empresas em São Paulo e no ABC."
-    molde("fale-conosco", titulo, desc, f'''<section class="titulo"><div class="largura"><h1>Solicite um orçamento</h1><p class="chamada">Conte como vai ser o evento e enviaremos uma proposta personalizada. Se preferir, <a href="{ZAP}">fale pelo WhatsApp</a>.</p></div></section>
+    molde("fale-conosco", titulo, desc, f'''<section class="titulo preto palco"><canvas class="cordas" aria-hidden="true"></canvas><div class="largura"><h1>Solicite um orçamento</h1><p class="chamada">Conte como vai ser o evento e enviaremos uma proposta personalizada. Se preferir, <a href="{ZAP}">fale pelo WhatsApp</a>.</p></div></section>
 <section class="faixa curta"><div class="largura"><div class="estreita"><form id="pedido" action="{API}" method="post">
 <h2>O evento</h2>
 {opcoes("evento", "Tipo de evento", ["Aniversário ou festa particular", "Casamento", "Evento corporativo ou confraternização", "Bar, restaurante ou casa de shows", "Outro"])}
@@ -326,7 +329,7 @@ def avulsos():
     (SAIDA / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"<url><loc>{SITE}/{s}</loc><lastmod>{hoje}</lastmod></url>\n" for s, _ in slugs) + "</urlset>\n")
     (SAIDA / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
-    (SAIDA / "site.webmanifest").write_text(json.dumps({"name": "Soul Duo", "short_name": "Soul Duo", "lang": "pt-BR", "start_url": "./", "display": "browser", "background_color": "#ffffff", "theme_color": "#ffffff",
+    (SAIDA / "site.webmanifest").write_text(json.dumps({"name": "Soul Duo", "short_name": "Soul Duo", "lang": "pt-BR", "start_url": "./", "display": "browser", "background_color": "#121212", "theme_color": "#121212",
         "icons": [{"src": f"img/icone-{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)]}, ensure_ascii=False, indent=1) + "\n")
     # endereço antigo do Google Sites
     (SAIDA / "inicio.html").write_text(f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Soul Duo</title><link rel="canonical" href="{SITE}/"><meta http-equiv="refresh" content="0; url=./"></head><body><a href="./">Ir para o início</a></body></html>\n')

@@ -1,4 +1,5 @@
 // Recebe o pedido de orçamento, confere e grava no Google Forms do Soul Duo.
+// Se o envio de e-mail estiver ligado (ver README), manda também o pedido completo para a dupla.
 // Não guarda nada: nenhum dado de cliente fica no Cloudflare nem neste repositório.
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSea9B1My4PMsmoohNr9NUL6ZAatJfoq2lklDtblC3oDUaUZhQ/formResponse';
 const SITES = ['https://www.soulduo.com.br', 'https://soulduo.com.br', 'https://julianoaffonso.github.io'];
@@ -44,6 +45,16 @@ export function monta(d) {
   return { p };
 }
 
+const ROTULOS = { evento: 'Evento', data: 'Data', hora: 'Início', duracao: 'Duração', cidade: 'Cidade e bairro', local: 'Local', convidados: 'Convidados', ambiente: 'Ambiente', momentos: 'Momentos', som: 'Tem som no local', obs: 'Observações', musicas: 'Músicas', nome: 'Nome', whatsapp: 'WhatsApp', email: 'E-mail', empresa: 'Empresa' };
+
+/** E-mail só de texto: assim nada que o cliente escreva vira código na mensagem. */
+export function carta(d) {
+  const linha = v => String(v).replace(/[\r\n]+/g, ' ').trim(), dia = d.data.trim().split('-').reverse().join('/');
+  const corpo = Object.entries(ROTULOS).map(([c, r]) => { const v = c === 'data' ? dia : Array.isArray(d[c]) ? d[c].slice(0, 100).map(m => linha(m).slice(0, 90)).join(c === 'musicas' ? '\n  ' : ', ') : c === 'obs' ? (d.obs || '').trim() : linha(d[c] || ''); return v && `${r}: ${v}`; }).filter(Boolean).join('\n');
+  let fone = d.whatsapp.replace(/\D/g, ''); if (fone.length < 12) fone = '55' + fone;
+  return { subject: `Orçamento: ${linha(d.evento)}, ${dia}, ${linha(d.nome)}`.slice(0, 180), text: `${corpo}\n\nResponder no WhatsApp: https://wa.me/${fone}\nPara responder por e-mail, é só responder esta mensagem.` };
+}
+
 export default {
   async fetch(req, env) {
     const origem = req.headers.get('Origin'), daqui = SITES.includes(origem) || !!origem && origem === env.ORIGEM_TESTE;
@@ -66,12 +77,18 @@ export default {
 
     if (d.site) return fim(200, { ok: true }); // campo escondido: só robô preenche
     const { erro, p } = monta(d); if (erro) return fim(422, { erro });
-    try {
+    const porEmail = async () => {
+      if (!env.EMAIL || !env.DESTINO) return false;
+      try { await env.EMAIL.send({ to: env.DESTINO, from: { email: 'site@soulduo.com.br', name: 'Site do Soul Duo' }, replyTo: d.email.trim(), ...carta(d) }); return true; } catch (e) { console.error('o e-mail não saiu', e.code || e.name); return false; }
+    };
+    const noForms = async () => { try {
       const r = await fetch(env.FORM || FORM, { method: 'POST', body: p, signal: AbortSignal.timeout(12000) });
       const t = await r.text();
-      if (r.ok && t.includes('Recebemos sua solicita')) return fim(200, { ok: true });
+      if (r.ok && t.includes('Recebemos sua solicita')) return true;
       console.error('o Google Forms recusou', r.status);
-    } catch (e) { console.error('sem resposta do Google Forms', e.name); }
+    } catch (e) { console.error('sem resposta do Google Forms', e.name); } return false; };
+    // basta um dos dois dar certo para o pedido não se perder
+    if ((await Promise.all([noForms(), porEmail()])).some(Boolean)) return fim(200, { ok: true });
     return fim(502, { erro: 'envio' });
   },
 };

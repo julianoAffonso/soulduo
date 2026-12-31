@@ -64,6 +64,7 @@ try:
             confere(not sobra, f"{larg}px: nada passa da largura {sobra or ''}")
             if larg == 390:
                 peq = pg.evaluate("[...document.querySelectorAll('a,button,summary')].filter(a=>a.offsetParent&&!a.closest('p')&&a.getBoundingClientRect().height<43).map(a=>a.innerText)"); confere(not peq, f"alvos de toque com 44px {peq or ''}")
+        pg.goto(BASE + "videos"); confere("wa.me/551151960156" in pg.locator(".topo .zap").get_attribute("href") and pg.locator(".topo .zap").is_visible(), "WhatsApp no topo")
         # marca músicas, filtra e leva para o pedido
         pg = aba(390, 844); pg.goto(BASE + "repertorio"); pg.fill("#busca", "legiao"); n = pg.locator("#musicas li:visible").count(); confere(n == 5, f"busca sem acento acha Legião Urbana ({n})")
         pg.locator("#musicas li:visible button").first.click(); pg.fill("#busca", "xyz"); confere(pg.locator("#nada").is_visible(), "busca vazia oferece o formulário"); pg.fill("#busca", "")
