@@ -240,6 +240,20 @@ def molde(slug, titulo, desc, corpo, ld, nome=""):
 
 
 # ---------- páginas ----------
+FOTOS = {  # nome: (largura, altura, descrição)
+    "sofa": (1186, 591, "Juliano e Marcos sentados em um sofá, em um bar com placas antigas na parede"),
+    "javari": (1186, 1110, "Marcos canta na bateria e Juliano toca guitarra em um show à noite, com luz roxa"),
+    "mooca": (1186, 1110, "Marcos na percussão e Juliano no violão em um espaço com paredes de grafite"),
+    "voz": (1186, 1186, "Marcos canta ao microfone, com Juliano no violão ao fundo"),
+    "festa": (1186, 1134, "Marcos na percussão e Juliano no violão, tocando em uma festa"),
+}
+
+
+def foto(n, tam="(min-width: 60rem) 33vw, 80vw"):
+    w, h, alt = FOTOS[n]
+    return f'<img src="img/fotos/{n}.webp" srcset="img/fotos/{n}-640.webp 640w, img/fotos/{n}.webp {w}w" sizes="{tam}" width="{w}" height="{h}" alt="{alt}" loading="lazy">'
+
+
 def inicio():
     destaque = ["Suspicious Minds", "Tempo Perdido", "Under Pressure", "Take on Me", "Camila, Camila", "Losing My Religion", "I Want to Break Free", "It's a Heartache", "Sonífera Ilha", "Everybody Wants to Rule the World",
                 "Fullgás", "Hey Tonight", "À Sua Maneira", "Come As You Are", "Por Onde Andei", "A Little Respect", "To Be With You", "Man in the Box", "Better Be Home Soon", "Beds Are Burning"]
@@ -252,14 +266,15 @@ def inicio():
 <div class="acoes"><a class="botao" href="fale-conosco">Solicitar orçamento {SETA}</a><a class="botao zap" href="{ZAP}">{ICONE_ZAP} Chamar no WhatsApp</a></div>
 <div class="extras"><a class="seta" href="#ouvir">Ouvir a dupla</a><button type="button" class="som" aria-pressed="false" hidden><i aria-hidden="true"></i><span>Tocar as cordas</span></button></div></div>
 </div></section>
-<section class="faixa" id="ouvir"><div class="largura ouvir"><div><h2>Marcos e Juliano</h2>
+<section class="faixa"><div class="largura ouvir"><div><h2>Marcos e Juliano</h2>
 <p>Marcos canta e faz a percussão. Juliano toca violão e canta. Os dois têm trajetória em bares, casas noturnas e eventos de São Paulo e do ABC.</p>
-<p>Juntos, fazem versões acústicas de pop e rock com a qualidade de som de uma banda.</p></div>{video(RESUMO, True)}</div></section>
+<p>Juntos, fazem versões acústicas de pop e rock com a qualidade de som de uma banda.</p></div>{foto("sofa", "(min-width: 60rem) 55vw, 100vw")}</div></section>
+<section class="cenas" aria-label="Fotos de shows" tabindex="0">{foto("javari")}{foto("voz")}{foto("mooca")}</section>
 <section class="faixa preto"><div class="largura"><h2 class="oculto">Repertório</h2>
 <p class="chamada">Toque em uma música para ver a nossa versão.</p>
 <ul class="parede">{lista}</ul>
 <p class="depois"><a class="seta" href="repertorio">Ver o repertório completo {SETA}</a></p></div></section>
-<section class="faixa"><div class="largura"><h2>Assista</h2><div class="videos tres">{"".join(map(video, VIDEOS[:3]))}</div>
+<section class="faixa" id="ouvir"><div class="largura"><h2>Assista</h2>{video(RESUMO, True)}<div class="videos tres">{"".join(map(video, VIDEOS[:3]))}</div>
 <p class="depois"><a class="seta" href="videos">Ver todos os vídeos {SETA}</a></p></div></section>
 <section class="faixa claro"><div class="largura"><h2 class="frase">Tocamos em <a href="musica-para-casamento">casamentos</a>, <a href="musica-para-aniversario">aniversários</a>, <a href="musica-para-evento-corporativo">eventos corporativos</a> e bares.</h2>
 <p class="depois">Até 4 horas de música ao vivo, com estrutura completa, pontualidade e contrato formal.</p></div></section>
@@ -299,7 +314,7 @@ def evento(slug, v):
 <div class="acoes"><a class="botao" href="fale-conosco?evento={q}">Solicitar orçamento {SETA}</a><a class="botao contorno" href="videos">Ver vídeos</a></div></div></section>
 <section class="faixa preto"><div class="largura"><div class="cabeca"><h2>{e(v["sub"])}</h2>{"".join(f"<p>{e(t)}</p>" for t in v["texto"])}</div><ul class="momentos">{blocos}</ul>
 <p class="depois"><a class="seta" href="repertorio">Ver o repertório completo {SETA}</a></p></div></section>
-<section class="faixa"><div class="largura ouvir"><div><h2>Como contratar</h2><ol class="passos"><li>Conte a data, o local e a duração no pedido de orçamento.</li><li>Receba uma proposta feita para o seu evento.</li><li>Feche com contrato formal.</li></ol></div>{video(RESUMO, True)}</div></section>
+<section class="faixa"><div class="largura ouvir"><div><h2>Como contratar</h2><ol class="passos"><li>Conte a data, o local e a duração no pedido de orçamento.</li><li>Receba uma proposta feita para o seu evento.</li><li>Feche com contrato formal.</li></ol></div>{foto({"Casamento": "voz", "Aniversário ou festa particular": "festa"}.get(v["tipo"], "mooca"), "(min-width: 60rem) 55vw, 100vw")}</div></section>
 {faq(v["faq"])}{final(v["tipo"])}''', pagina_ld(slug, v["titulo"], v["desc"]) + [serv, faq_ld(v["faq"])], v["menu"])
 
 

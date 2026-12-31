@@ -209,6 +209,13 @@ form [aria-busy=true] { opacity: .65; }
 #resposta { margin-top: 1rem; font-weight: 600; color: #b51212; }
 #pronto h2 { margin-bottom: 1rem; }
 
+.ouvir > img { display: block; width: 100%; height: auto; max-height: 38rem; object-fit: cover; }
+h2 + .video.grande { margin-top: 1.5rem; }
+.video.grande + .videos { margin-top: 1.25rem; }
+/* no celular as fotos passam para o lado; no computador, as três juntas */
+.cenas { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 4px; background: var(--tinta); overflow-x: auto; scroll-snap-type: x mandatory; }
+.cenas img { display: block; width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; scroll-snap-align: center; }
+@media (min-width: 42rem) { .cenas { grid-auto-columns: 1fr; } }
 @container (max-width: 30rem) { .video.grande .nome { font-size: 1.9rem; } .video .play { width: 3rem; height: 3rem; } }
 @media (min-width: 42rem) {
   .topo nav .zap { padding: 0 1.1rem; }
