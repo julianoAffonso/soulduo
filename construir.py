@@ -318,14 +318,17 @@ def evento(slug, v):
 {faq(v["faq"])}{final(v["tipo"])}''', pagina_ld(slug, v["titulo"], v["desc"]) + [serv, faq_ld(v["faq"])], v["menu"])
 
 
+ESTRELA = ' <b aria-hidden="true">*</b>'  # obrigatório; o leitor de tela já avisa pelo required
+
+
 def campo(nome, rotulo, tipo="text", obrig=True, dica="", extra=""):
     d = f'<small id="d-{nome}">{e(dica)}</small>' if dica else ""
-    return f'''<div class="campo"><label for="{nome}">{e(rotulo)}{"" if obrig else " <i>(opcional)</i>"}</label>{d}<input id="{nome}" name="{nome}" type="{tipo}" aria-describedby="{f"d-{nome} " if dica else ""}e-{nome}"{" required" if obrig else ""} {extra}><p class="erro" id="e-{nome}"></p></div>'''
+    return f'''<div class="campo"><label for="{nome}">{e(rotulo)}{ESTRELA if obrig else " <i>(opcional)</i>"}</label>{d}<input id="{nome}" name="{nome}" type="{tipo}" aria-describedby="{f"d-{nome} " if dica else ""}e-{nome}"{" required" if obrig else ""} {extra}><p class="erro" id="e-{nome}"></p></div>'''
 
 
 def opcoes(nome, rotulo, itens, tipo="radio", obrig=True, dica=""):
     ls = "".join(f'<label><input type="{tipo}" name="{nome}" value="{e(i)}"{" required" if obrig else ""} aria-describedby="e-{nome}"><span>{e(i)}</span></label>' for i in itens)
-    return f'<fieldset class="campo opcoes"><legend>{e(rotulo)}{"" if obrig else " <i>(opcional)</i>"}</legend>{f"<small>{e(dica)}</small>" if dica else ""}<div>{ls}</div><p class="erro" id="e-{nome}"></p></fieldset>'
+    return f'<fieldset class="campo opcoes"><legend>{e(rotulo)}{ESTRELA if obrig else " <i>(opcional)</i>"}</legend>{f"<small>{e(dica)}</small>" if dica else ""}<div>{ls}</div><p class="erro" id="e-{nome}"></p></fieldset>'
 
 
 def orcamento():
@@ -333,6 +336,7 @@ def orcamento():
     perguntas = ["preco", "duracao", "regiao", "musica", "som", "contrato"]
     molde("fale-conosco", titulo, desc, f'''<section class="titulo preto palco"><canvas class="cordas" aria-hidden="true"></canvas><div class="largura"><h1>Solicite um orçamento</h1><p class="chamada">Conte como vai ser o evento e enviaremos uma proposta personalizada. Se preferir, <a href="{ZAP}">fale pelo WhatsApp</a>.</p></div></section>
 <section class="faixa curta"><div class="largura"><div class="estreita"><form id="pedido" action="{API}" method="post">
+<p class="obrig">Os campos com <b>*</b> são obrigatórios.</p>
 <h2>O evento</h2>
 {opcoes("evento", "Tipo de evento", ["Aniversário ou festa particular", "Casamento", "Evento corporativo ou confraternização", "Bar, restaurante ou casa de shows", "Outro"])}
 <div class="par">{campo("data", "Data do evento", "date")}{campo("hora", "Início da apresentação", "time")}</div>
@@ -346,7 +350,7 @@ def orcamento():
 <div class="campo"><label for="obs">Observações <i>(opcional)</i></label><small id="d-obs">Músicas especiais, horários ou outras informações importantes.</small><textarea id="obs" name="obs" rows="4" maxlength="2000" aria-describedby="d-obs"></textarea></div>
 <h2>Seu contato</h2>
 {campo("nome", "Nome completo", extra='autocomplete="name" maxlength="120"')}
-<div class="par">{campo("whatsapp", "WhatsApp com DDD", "tel", extra='autocomplete="tel-national" maxlength="25"')}{campo("email", "E-mail", "email", extra='autocomplete="email" maxlength="160"')}</div>
+<div class="par alto">{campo("whatsapp", "WhatsApp com DDD", "tel", extra='autocomplete="tel-national" maxlength="25"')}{campo("email", "E-mail", "email", extra='autocomplete="email" maxlength="160"')}</div>
 {campo("empresa", "Empresa ou organização", obrig=False, dica="Para evento corporativo, ou se você for cerimonialista ou produtor.", extra='autocomplete="organization" maxlength="120"')}
 <div class="mel" aria-hidden="true"><label for="site">Não preencha</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
 <p class="miudo">Usamos estes dados para preparar a proposta e falar com você sobre o evento.</p>
@@ -367,7 +371,7 @@ def avulsos():
     # endereço antigo do Google Sites
     (SAIDA / "inicio.html").write_text(f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Soul Duo</title><link rel="canonical" href="{SITE}/"><meta http-equiv="refresh" content="0; url=./"></head><body><a href="./">Ir para o início</a></body></html>\n')
     # atalho da dupla para o painel de contratos, que pede a conta do Google
-    painel = "https://soulduo-contrato.juliano-affonso.workers.dev/painel"
+    painel = "https://contrato.soulduo.com.br/painel"
     (SAIDA / "contrato.html").write_text(f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contratos | Soul Duo</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={painel}"></head><body><a href="{painel}">Abrir os contratos</a></body></html>\n')
     # a 404 pode aparecer em qualquer endereço, por isso não depende de outros arquivos
     (SAIDA / "404.html").write_text(f'''<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Página não encontrada | Soul Duo</title>

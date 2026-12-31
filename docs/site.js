@@ -104,12 +104,34 @@
   const hoje = new Date(); form.data.min = new Date(hoje - hoje.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const tipo = new URLSearchParams(location.search).get('evento'); $$('[name=evento]').forEach(r => { if (r.value === tipo) r.checked = true; });
 
+  // o telefone ganha os parênteses e o traço enquanto a pessoa digita
+  const mascara = (c, formata, conta = /\d/) => {
+    const arruma = ev => {
+      const antes = c.value, pos = c.selectionStart ?? antes.length, novo = formata(antes, ev); if (novo === antes) return;
+      c.value = novo; if (document.activeElement !== c) return;
+      let i = novo.length; if (pos < antes.length) { let k = [...antes.slice(0, pos)].filter(x => conta.test(x)).length; for (i = 0; k && i < novo.length; i++) if (conta.test(novo[i])) k--; }
+      c.setSelectionRange(i, i);
+    };
+    c.addEventListener('input', arruma); arruma();
+  };
+  const fone = v => { let n = v.replace(/\D/g, '').replace(/^0+/, ''); if (n.length > 11 && n.startsWith('55')) n = n.slice(2); n = n.slice(0, 11); const k = n[2] === '9' || n.length > 10 ? 7 : 6; return !n ? '' : n.length < 3 ? '(' + n : `(${n.slice(0, 2)}) ${n.slice(2, k)}${n.length > k ? '-' + n.slice(k) : ''}`; };
+  mascara(form.whatsapp, fone);
+  // o e-mail oferece os endereços mais usados: um toque completa
+  const sugere = document.createElement('div'), PROVEDORES = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com.br', 'icloud.com', 'uol.com.br', 'bol.com.br', 'terra.com.br', 'live.com', 'msn.com'];
+  sugere.className = 'sugere'; sugere.setAttribute('role', 'group'); sugere.setAttribute('aria-label', 'Completar o e-mail'); sugere.hidden = true; form.email.after(sugere);
+  const oferece = () => {
+    const [antes, depois = '', sobra] = form.email.value.trim().toLowerCase().split('@'), l = antes && sobra === undefined ? PROVEDORES.filter(p => p.startsWith(depois) && p !== depois).slice(0, 4) : [];
+    sugere.hidden = !l.length;
+    sugere.replaceChildren(...l.map(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = '@' + p; b.addEventListener('pointerdown', ev => ev.preventDefault()); b.addEventListener('click', () => { form.email.value = antes + '@' + p; oferece(); mostra('email', problema('email')); form.email.focus(); }); return b; }));
+  };
+  form.email.addEventListener('input', oferece); form.email.addEventListener('change', () => { form.email.value = form.email.value.trim().toLowerCase(); });
+
   const MSG = { evento: 'Escolha o tipo de evento.', data: 'Informe a data do evento.', hora: 'Informe o horário de início.', duracao: 'Escolha a duração.', cidade: 'Informe a cidade e o bairro.', convidados: 'Escolha o número de convidados.', nome: 'Informe o seu nome.', whatsapp: 'Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.', email: 'Informe um e-mail válido, por exemplo nome@exemplo.com.' };
   const problema = nome => {
     const c = form.elements[nome], v = (c.value || '').trim();
     if (!v) return MSG[nome];
     if (nome === 'data' && v < form.data.min) return 'Escolha uma data a partir de hoje.';
-    if (nome === 'whatsapp' && !/^(55)?\d{10,11}$/.test(v.replace(/\D/g, ''))) return MSG[nome];
+    if (nome === 'whatsapp' && !/^(55)?[1-9][1-9](9\d{8}|[2-8]\d{7})$/.test(v.replace(/\D/g, ''))) return MSG[nome];
     if (nome === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return MSG[nome];
     return '';
   };
