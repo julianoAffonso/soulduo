@@ -23,7 +23,7 @@ export function monta(d) {
   const p = new URLSearchParams();
   for (const [nome, [codigo, regra, obrig]] of Object.entries(CAMPOS)) {
     const valores = [d[nome]].flat().filter(v => typeof v === 'string').map(v => v.trim()).filter(Boolean);
-    if (!valores.length) { if (obrig) return { erro: nome }; if (nome !== 'obs') continue; }
+    if (!valores.length) { if (obrig) return { erro: nome }; continue; }
     if (Array.isArray(regra) ? valores.some(v => !regra.includes(v)) : valores.some(v => v.length > regra)) return { erro: nome };
     if (nome !== 'momentos' && valores.length > 1) return { erro: nome };
     const v = valores[0], chave = 'entry.' + codigo;
@@ -37,20 +37,19 @@ export function monta(d) {
       const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(v); if (!m) return { erro: nome };
       p.set(chave + '_hour', m[1]); p.set(chave + '_minute', m[2]);
     } else if (nome === 'obs') {
-      const musicas = (Array.isArray(d.musicas) ? d.musicas : []).filter(m => typeof m === 'string').slice(0, 100).map(m => m.slice(0, 90));
-      const texto = [v, musicas.length && 'Músicas marcadas no site:\n' + musicas.join('\n')].filter(Boolean).join('\n\n'); if (texto) p.set(chave, texto);
+      if (v) p.set(chave, v);
     } else valores.forEach(x => p.append(chave, x));
   }
   p.set('fvv', '1'); p.set('pageHistory', '0,1,2,3');
   return { p };
 }
 
-const ROTULOS = { evento: 'Evento', data: 'Data', hora: 'Início', duracao: 'Duração', cidade: 'Cidade e bairro', local: 'Local', convidados: 'Convidados', ambiente: 'Ambiente', momentos: 'Momentos', som: 'Tem som no local', obs: 'Observações', musicas: 'Músicas', nome: 'Nome', whatsapp: 'WhatsApp', email: 'E-mail', empresa: 'Empresa' };
+const ROTULOS = { evento: 'Evento', data: 'Data', hora: 'Início', duracao: 'Duração', cidade: 'Cidade e bairro', local: 'Local', convidados: 'Convidados', ambiente: 'Ambiente', momentos: 'Momentos', som: 'Tem som no local', obs: 'Observações', nome: 'Nome', whatsapp: 'WhatsApp', email: 'E-mail', empresa: 'Empresa' };
 
 /** E-mail só de texto: assim nada que o cliente escreva vira código na mensagem. */
 export function carta(d) {
   const linha = v => String(v).replace(/[\r\n]+/g, ' ').trim(), dia = d.data.trim().split('-').reverse().join('/');
-  const corpo = Object.entries(ROTULOS).map(([c, r]) => { const v = c === 'data' ? dia : Array.isArray(d[c]) ? d[c].slice(0, 100).map(m => linha(m).slice(0, 90)).join(c === 'musicas' ? '\n  ' : ', ') : c === 'obs' ? (d.obs || '').trim() : linha(d[c] || ''); return v && `${r}: ${v}`; }).filter(Boolean).join('\n');
+  const corpo = Object.entries(ROTULOS).map(([c, r]) => { const v = c === 'data' ? dia : Array.isArray(d[c]) ? d[c].slice(0, 100).map(linha).join(', ') : c === 'obs' ? (d.obs || '').trim() : linha(d[c] || ''); return v && `${r}: ${v}`; }).filter(Boolean).join('\n');
   let fone = d.whatsapp.replace(/\D/g, ''); if (fone.length < 12) fone = '55' + fone;
   return { subject: `Orçamento: ${linha(d.evento)}, ${dia}, ${linha(d.nome)}`.slice(0, 180), text: `${corpo}\n\nResponder no WhatsApp: https://wa.me/${fone}\nPara responder por e-mail, é só responder esta mensagem.` };
 }

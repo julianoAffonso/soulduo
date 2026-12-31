@@ -3,21 +3,7 @@
   const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-  // ---------- músicas marcadas ----------
-  const CHAVE = 'soulduo-musicas';
-  let marcadas = []; try { marcadas = JSON.parse(localStorage.getItem(CHAVE)) || []; } catch { /* navegação privada */ }
-  const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(marcadas)); } catch { /* idem */ } };
-  const botoes = $$('.musica');
-  if (botoes.length) {
-    const barra = document.createElement('div'); barra.className = 'sacola'; barra.hidden = true;
-    barra.innerHTML = '<span role="status"></span><a href="fale-conosco">Pedir orçamento</a>'; document.body.append(barra);
-    const pinta = () => {
-      botoes.forEach(b => b.setAttribute('aria-pressed', marcadas.includes(b.dataset.m)));
-      const n = marcadas.length; barra.hidden = !n; document.body.classList.toggle('com-sacola', !!n); $('span', barra).textContent = n === 1 ? '1 música na sua lista' : n + ' músicas na sua lista';
-    };
-    botoes.forEach(b => b.addEventListener('click', () => { const m = b.dataset.m; marcadas = marcadas.includes(m) ? marcadas.filter(x => x !== m) : [...marcadas, m]; guarda(); pinta(); }));
-    pinta();
-  }
+  // ---------- repertório ----------
   const busca = $('#busca');
   if (busca) {
     const itens = $$('#musicas li').map(li => [li, semAcento(li.textContent), li.dataset.g]);
@@ -33,6 +19,13 @@
   const janela = (src, titulo) => { const f = document.createElement('iframe'); f.src = src; f.title = titulo; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true; return f; };
   const troca = (sel, fn) => $$(sel).forEach(a => a.addEventListener('click', ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); const f = fn(a); a.replaceWith(f); f.focus(); }));
   troca('[data-video]', a => janela(`https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`, 'Vídeo: ' + a.dataset.titulo));
+  // o nome da música abre a dupla tocando, no momento certo do vídeo
+  const nomes = $$('[data-toca]');
+  if (nomes.length && window.HTMLDialogElement) {
+    const d = document.createElement('dialog'); d.className = 'toca'; d.setAttribute('aria-labelledby', 'toca-nome'); d.innerHTML = '<header><span id="toca-nome"></span><button type="button">Fechar</button></header><div></div>'; document.body.append(d);
+    const fecha = () => d.close(); $('button', d).addEventListener('click', fecha); d.addEventListener('click', ev => { if (ev.target === d) fecha(); }); d.addEventListener('close', () => $('div', d).replaceChildren());
+    nomes.forEach(a => a.addEventListener('click', ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); $('#toca-nome').textContent = a.dataset.titulo; $('div', d).replaceChildren(janela(`https://www.youtube-nocookie.com/embed/${a.dataset.toca}?autoplay=1&rel=0&start=${a.dataset.seg}`, 'Vídeo: ' + a.dataset.titulo)); d.showModal(); }));
+  }
   troca('[data-spotify]', a => janela(`https://open.spotify.com/embed/playlist/${a.dataset.spotify}`, 'Playlist do repertório no Spotify'));
 
   // ---------- som: só depois que a pessoa pede ----------
@@ -62,7 +55,7 @@
       x.clearRect(0, 0, L, A); let viva = false;
       for (const c of cordas) {
         const s = (agora - c.t) / 1000, a = c.amp * Math.exp(-s * (1.9 + c.i * .25)), mexe = a > .25 && !calmo.matches; viva = viva || mexe;
-        x.beginPath(); x.lineWidth = 4.2 - c.i * .55; const f = Math.min(1, a / 9); x.strokeStyle = `rgb(${58 + 158 * f}, ${58 - 24 * f}, ${58 - 24 * f})`;
+        x.beginPath(); x.lineWidth = 4.2 - c.i * .55; const f = Math.min(1, a / 9); x.strokeStyle = `rgba(${255 - 39 * f}, ${255 - 225 * f}, ${255 - 225 * f}, ${.16 + .84 * f})`;
         if (!mexe) { x.moveTo(0, base(c, 0)); x.lineTo(L, base(c, L)); } else for (let px = 0; px <= L + 10; px += 10) {
           const u = Math.PI * px / L, w = s * (34 + c.i * 7), y = base(c, px) + a * (Math.sin(u) * Math.sin(Math.PI * c.p) * Math.cos(w) + .5 * Math.sin(2 * u) * Math.sin(2 * Math.PI * c.p) * Math.cos(2 * w) + .33 * Math.sin(3 * u) * Math.sin(3 * Math.PI * c.p) * Math.cos(3 * w));
           px ? x.lineTo(px, y) : x.moveTo(px, y);
@@ -93,12 +86,12 @@
   if (tambor) { const bate = () => { tambor.classList.remove('bate'); void tambor.offsetWidth; tambor.classList.add('bate'); }; tambor.addEventListener('click', () => { bate(); bumbo(); rasgueia(.2); }); }
 
   // ---------- músicas da abertura: a letra engrossa perto do cursor; no celular, perto do meio da tela ----------
-  const parede = $('.parede:not(.lista)');
+  const parede = $('.parede');
   if (parede && !calmo.matches) {
-    parede.classList.add('viva'); let alvo = null, pedido = 0; const dedo = matchMedia('(hover: none)').matches;
+    parede.classList.add('viva'); const letras = $$('li', parede); let alvo = null, pedido = 0; const dedo = matchMedia('(hover: none)').matches;
     const pesa = () => {
-      pedido = 0; const rs = botoes.map(b => b.getBoundingClientRect());
-      botoes.forEach((b, i) => { const r = rs[i]; let d = 1e4; if (dedo) d = Math.abs(r.top + r.height / 2 - innerHeight * .45) * 1.1; else if (alvo) d = Math.hypot(Math.max(r.left - alvo[0], 0, alvo[0] - r.right), Math.max(r.top - alvo[1], 0, alvo[1] - r.bottom)); b.style.setProperty('--peso', Math.round(300 + 600 * Math.max(0, 1 - d / 260) ** 1.5)); });
+      pedido = 0; const rs = letras.map(b => b.getBoundingClientRect());
+      letras.forEach((b, i) => { const r = rs[i]; let d = 1e4; if (dedo) d = Math.abs(r.top + r.height / 2 - innerHeight * .45) * 1.1; else if (alvo) d = Math.hypot(Math.max(r.left - alvo[0], 0, alvo[0] - r.right), Math.max(r.top - alvo[1], 0, alvo[1] - r.bottom)); b.style.setProperty('--peso', Math.round(300 + 600 * Math.max(0, 1 - d / 260) ** 1.5)); });
     };
     const pede = () => { pedido = pedido || requestAnimationFrame(pesa); };
     if (dedo) addEventListener('scroll', pede, { passive: true }); else { parede.addEventListener('pointermove', ev => { alvo = [ev.clientX, ev.clientY]; pede(); }); parede.addEventListener('pointerleave', () => { alvo = null; pede(); }); }
@@ -110,7 +103,6 @@
   form.noValidate = true;
   const hoje = new Date(); form.data.min = new Date(hoje - hoje.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const tipo = new URLSearchParams(location.search).get('evento'); $$('[name=evento]').forEach(r => { if (r.value === tipo) r.checked = true; });
-  if (marcadas.length) { const c = $('#escolhidas'); c.hidden = false; $('ul', c).append(...marcadas.map(m => Object.assign(document.createElement('li'), { textContent: m }))); }
 
   const MSG = { evento: 'Escolha o tipo de evento.', data: 'Informe a data do evento.', hora: 'Informe o horário de início.', duracao: 'Escolha a duração.', cidade: 'Informe a cidade e o bairro.', convidados: 'Escolha o número de convidados.', nome: 'Informe o seu nome.', whatsapp: 'Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.', email: 'Informe um e-mail válido, por exemplo nome@exemplo.com.' };
   const problema = nome => {
@@ -125,9 +117,9 @@
   for (const nome in MSG) { const c = form.elements[nome], l = c instanceof RadioNodeList ? [...c] : [c]; l.forEach(x => { x.addEventListener('change', () => mostra(nome, problema(nome))); }); }
 
   const dados = () => {
-    const f = new FormData(form), d = Object.fromEntries(f); d.momentos = f.getAll('momentos'); d.musicas = marcadas; return d;
+    const f = new FormData(form), d = Object.fromEntries(f); d.momentos = f.getAll('momentos'); return d;
   };
-  const recado = d => ['Olá! Quero um orçamento do Soul Duo.', `Evento: ${d.evento}`, `Data: ${d.data.split('-').reverse().join('/')} às ${d.hora}`, `Duração: ${d.duracao}`, `Local: ${[d.cidade, d.local].filter(Boolean).join(', ')}`, `Convidados: ${d.convidados}`, d.musicas.length && `Músicas: ${d.musicas.join('; ')}`, d.obs, `Nome: ${d.nome}`].filter(Boolean).join('\n');
+  const recado = d => ['Olá! Quero um orçamento do Soul Duo.', `Evento: ${d.evento}`, `Data: ${d.data.split('-').reverse().join('/')} às ${d.hora}`, `Duração: ${d.duracao}`, `Local: ${[d.cidade, d.local].filter(Boolean).join(', ')}`, `Convidados: ${d.convidados}`, d.obs, `Nome: ${d.nome}`].filter(Boolean).join('\n');
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
     const b = $('[type=submit]', form), r = $('#resposta'); if (b.getAttribute('aria-busy') === 'true') return;
@@ -138,7 +130,7 @@
     try {
       const resp = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
       if (!resp.ok) throw 0;
-      marcadas = []; guarda(); form.hidden = true; const p = $('#pronto'); p.hidden = false; p.focus(); p.scrollIntoView({ block: 'center' });
+      form.hidden = true; const p = $('#pronto'); p.hidden = false; p.focus(); p.scrollIntoView({ block: 'center' });
     } catch {
       r.textContent = 'Não conseguimos enviar o pedido agora. Tente de novo ou '; const a = document.createElement('a'); a.href = 'https://wa.me/551151960156?text=' + encodeURIComponent(recado(d)); a.textContent = 'mande estes dados pelo WhatsApp'; r.append(a, '.');
     }
