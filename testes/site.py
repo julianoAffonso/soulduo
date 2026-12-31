@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Testa o site inteiro neste computador, sem mandar nada para o Google Forms de verdade.
+"""Testa o site inteiro neste computador, sem mandar nada para o painel nem para o e-mail de verdade.
 
 Precisa do Playwright (pip install playwright) e do Node. Uso: python3 testes/site.py [pasta para as fotos]
 """
-import http.server, json, os, pathlib, re, signal, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import http.server, json, os, pathlib, re, signal, sqlite3, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
 import xml.dom.minidom
 from playwright.sync_api import sync_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent; DOCS = RAIZ / "docs"; FOTOS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
-falhas, recebidos, recusa = [], [], [False]
+falhas = []
 def confere(ok, texto):
     print("ok " if ok else "FALHOU", texto); ok or falhas.append(texto)
 
@@ -18,12 +18,7 @@ class Site(http.server.SimpleHTTPRequestHandler):  # serve /videos a partir de v
         p = p.split("?")[0].split("#")[0]; p = p[len("/soulduo"):] if p.startswith("/soulduo") else p
         f = super().translate_path(p or "/"); return f if os.path.exists(f) else f + ".html"
     def log_message(self, *a): pass
-class Google(http.server.BaseHTTPRequestHandler):
-    def do_POST(self):
-        recebidos.append(urllib.parse.parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())); self.send_response(400 if recusa[0] else 200); self.end_headers()
-        self.wfile.write("Obrigado! Recebemos sua solicitação".encode())
-    def log_message(self, *a): pass
-for porta, c in ((8790, Site), (8789, Google)): threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", porta), c).serve_forever, daemon=True).start()
+threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8790), Site).serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:8790/soulduo/"
 
 # ---------- arquivos ----------
@@ -42,8 +37,19 @@ confere(sorted(m.rsplit("/", 1)[1] or "index" for m in mapa) == sorted(f.stem fo
 confere("noindex" in (DOCS / "contrato.html").read_text() and "/painel" in (DOCS / "contrato.html").read_text(), "/contrato leva ao painel")
 
 # ---------- Worker (fica no projeto privado, ao lado deste) ----------
-WORKER = RAIZ.parent / "soulduo-contrato/orcamento"
-w = subprocess.Popen(["npx", "--yes", "wrangler@4.177.0", "dev", "--port", "8788", "--ip", "127.0.0.1", "--var", "FORM:http://127.0.0.1:8789/", "--var", "ORIGEM_TESTE:http://127.0.0.1:8790"], cwd=WORKER, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True, env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
+WORKER = RAIZ.parent / "soulduo-contrato/orcamento"; TMP = tempfile.TemporaryDirectory(); CHAVE = "ab" * 32
+def banco(sql):  # o banco de mentira do Worker; só existe depois do primeiro pedido
+    linhas = []
+    for f in pathlib.Path(TMP.name).rglob("*.sqlite"):
+        if "D1" not in str(f) or f.name == "metadata.sqlite": continue
+        with sqlite3.connect(f, timeout=10) as c:
+            try: linhas += c.execute(sql).fetchall()
+            except sqlite3.OperationalError as x:
+                if "no such table" not in str(x): raise
+        c.close()
+    return linhas
+def recebidos(): return [x for x, in banco("SELECT dados FROM orcamentos ORDER BY id")]
+w = subprocess.Popen(["npx", "--yes", "wrangler@4.177.0", "dev", "--port", "8788", "--ip", "127.0.0.1", "--persist-to", TMP.name, "--var", "CHAVE:" + CHAVE, "--var", "ORIGEM_TESTE:http://127.0.0.1:8790"], cwd=WORKER, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True, env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
 threading.Thread(target=lambda: [None for _ in w.stdout], daemon=True).start()
 def manda(d, origem="http://127.0.0.1:8790"):
     r = urllib.request.Request("http://127.0.0.1:8788/", json.dumps(d).encode(), {"Content-Type": "application/json", **({"Origin": origem} if origem else {})})
@@ -56,7 +62,7 @@ try:
         except Exception: time.sleep(.5)
     bom = {"evento": "Casamento", "data": "2027-05-15", "hora": "19:30", "duracao": "3 horas", "cidade": "SP", "convidados": "Até 50", "nome": "T", "whatsapp": "11912345678", "email": "a@b.co"}
     confere([manda(bom, None), manda(bom, "https://outro.com")] == [403, 403], "Worker recusa outros sites")
-    confere(manda({**bom, "site": "spam"}) == 200 and not recebidos, "robô que preenche o campo escondido é ignorado")
+    confere(manda({**bom, "site": "spam"}) == 200 and not recebidos(), "robô que preenche o campo escondido é ignorado")
     with sync_playwright() as p:
         b = p.chromium.launch(channel="chrome"); erros = []
         def aba(larg, alt, **k):
@@ -78,18 +84,21 @@ try:
         pg.click("[type=submit]"); confere(pg.locator(".erro:not(:empty)").count() == 9 and pg.evaluate("document.activeElement.name") == "evento", "pedido vazio aponta os 9 campos e volta ao primeiro")
         for t in ("Casamento", "3 horas", "De 51 a 100", "Cerimônia", "Festa"): pg.locator(".opcoes label", has_text=re.compile(f"^{t}$")).click()
         pg.fill("#data", "2027-05-15"); pg.fill("#hora", "19:30"); pg.fill("#cidade", "São Paulo, Pinheiros"); pg.fill("#nome", "Pessoa de Teste"); pg.type("#whatsapp", "11912345678"); confere(pg.input_value("#whatsapp") == "(11) 91234-5678", "máscara do WhatsApp"); pg.evaluate("document.querySelector('#whatsapp').setSelectionRange(3, 3)"); pg.keyboard.press("Backspace"); pg.keyboard.type("9"); confere(pg.input_value("#whatsapp") == "(19) 91234-5678", "corrigir no meio não perde o lugar"); pg.fill("#whatsapp", "(11) 91234-5678"); pg.type("#email", "Teste"); chips = pg.locator(".sugere button"); confere(chips.all_inner_texts() == ["@gmail.com", "@hotmail.com", "@outlook.com", "@yahoo.com.br"], "e-mail sugere os mais usados"); FOTOS and pg.locator("#email").evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); FOTOS and pg.wait_for_timeout(300); FOTOS and pg.screenshot(path=str(FOTOS / "email.png")); pg.type("#email", "@y"); confere(chips.count() == 1, "sugestão acompanha o que se digita"); chips.first.click(); confere(pg.input_value("#email") == "teste@yahoo.com.br" and chips.count() == 0, "um toque completa o e-mail"); pg.fill("#email", "errado"); pg.fill("#obs", "Só um teste"); pg.click("[type=submit]")
-        confere(pg.evaluate("document.activeElement.id") == "email" and not recebidos, "e-mail errado não é enviado"); pg.fill("#email", "teste@example.com")
-        recusa[0] = True; pg.click("[type=submit]"); pg.wait_for_selector("#resposta a"); confere("wa.me" in pg.get_attribute("#resposta a", "href") and "15/05/2027" in urllib.parse.unquote(pg.get_attribute("#resposta a", "href")), "se o envio falha, oferece o WhatsApp com os dados"); recusa[0] = False; recebidos.clear()
-        pg.click("[type=submit]"); pg.wait_for_selector("#pronto:not([hidden])"); r = recebidos[-1]
-        confere(r["entry.231860065"] == ["Casamento"] and r["entry.341445365"] == ["Cerimônia", "Festa"] and r["entry.962179176_month"] == ["5"] and r["entry.1286111646_minute"] == ["30"] and r["entry.1967820590"] == ["Só um teste"] and r["pageHistory"] == ["0,1,2,3"], "o pedido chega completo ao formulário")
-        (pathlib.Path(FOTOS or "/tmp") / "enviado.json").write_text(json.dumps(r))
+        confere(pg.evaluate("document.activeElement.id") == "email" and not recebidos(), "e-mail errado não é enviado"); pg.fill("#email", "teste@example.com")
+        pg.click("[type=submit]"); pg.wait_for_selector("#resposta a"); confere("wa.me" in pg.get_attribute("#resposta a", "href") and "15/05/2027" in urllib.parse.unquote(pg.get_attribute("#resposta a", "href")), "se o envio falha, oferece o WhatsApp com os dados"); banco((WORKER.parent / "esquema.sql").read_text().split(";")[1])  # até aqui não havia onde guardar
+        pg.click("[type=submit]"); pg.wait_for_selector("#pronto:not([hidden])"); r = recebidos()
+        confere(len(r) == 1 and "Casamento" not in r[0] and "example.com" not in r[0], "o pedido é guardado cifrado")
+        js = f"import {{ abre }} from {json.dumps(str(WORKER.parent / 'src/cofre.js'))}; import {{ carta }} from {json.dumps(str(WORKER / 'orcamento.js'))}; const q = await abre({{ CHAVE: '{CHAVE}' }}, 'orcamento', {json.dumps(r[0])}); console.log(JSON.stringify([q, carta(q)]))"
+        r, aviso = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True, check=True).stdout)
+        confere([r[k] for k in ("evento", "momentos", "data", "hora", "obs", "email")] == ["Casamento", ["Cerimônia", "Festa"], "2027-05-15", "19:30", "Só um teste", "teste@example.com"], "o pedido chega completo ao painel")
+        confere("Casamento, 15/05/2027" in aviso["subject"] and all(x in aviso["text"] for x in ("Cerimônia, Festa", "19:30", "Só um teste", "wa.me/55")), "o aviso por e-mail leva o pedido completo")
         pg.goto(BASE + "musica-para-casamento"); pg.locator(".final a").first.click(); confere(pg.locator("[value=Casamento]").is_checked(), "página de casamento já marca o tipo de evento")
         pg.goto(BASE); pg.get_by_role("link", name="Tempo Perdido").click(); q = pg.locator("dialog iframe").get_attribute("src"); confere("HtxygXbN0QM" in q and "start=282" in q, "nome da música abre o vídeo no momento certo"); pg.get_by_text("Fechar").click(); pg.wait_for_timeout(300); confere(pg.locator("dialog iframe").count() == 0, "fechar para o vídeo")
         pg.goto(BASE + "videos"); pg.locator("[data-video]").nth(1).click(); confere("youtube-nocookie" in pg.locator(".video iframe").first.get_attribute("src"), "vídeo abre na página")
         confere(not erros, f"sem erros nas páginas {erros[:4] or ''}"); b.close()
     # o limite de 5 por minuto vale para tudo o que vem deste computador, então os dados inválidos são testados direto na função
     casos = [{**bom, "evento": "x"}, {**bom, "data": "2020-01-01"}, {**bom, "data": "2027-02-31"}, {**bom, "hora": "25:00"}, {**bom, "nome": ["a", "b"]}, {**bom, "whatsapp": "123"}, {**bom, "obs": "x" * 2001}, bom]
-    js = f"import {{ monta }} from {json.dumps(str(WORKER / 'orcamento.js'))}; console.log(JSON.stringify({json.dumps(casos)}.map(c => monta(c).erro || 'ok')))"
+    js = f"import {{ problema }} from {json.dumps(str(WORKER / 'orcamento.js'))}; console.log(JSON.stringify({json.dumps(casos)}.map(c => problema(c) || 'ok')))"
     r = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True).stdout)
     confere(r == ["evento", "data", "data", "hora", "nome", "whatsapp", "obs", "ok"], f"Worker recusa dados inválidos {r}")
     confere(429 in [manda({**bom, "evento": "x"}) for _ in range(9)], "Worker limita pedidos em sequência")

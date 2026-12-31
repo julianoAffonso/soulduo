@@ -16,4 +16,4 @@ O formulário envia para um Worker do Cloudflare, mantido em um repositório pri
 
 ## Créditos
 
-Fontes [Big Shoulders](https://github.com/xotypeco/big_shoulders) e [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), com licença OFL. O nome e o logotipo são do Soul Duo.
+Fonte [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), com licença OFL. O nome e o logotipo são do Soul Duo.
