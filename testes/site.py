@@ -27,7 +27,7 @@ for porta, c in ((8790, Site), (8789, Google)): threading.Thread(target=http.ser
 BASE = "http://127.0.0.1:8790/soulduo/"
 
 # ---------- arquivos ----------
-paginas = [f for f in DOCS.glob("*.html") if f.name not in ("404.html", "inicio.html")]; titulos, descs = set(), set()
+paginas = [f for f in DOCS.glob("*.html") if f.name not in ("404.html", "inicio.html", "contrato.html")]; titulos, descs = set(), set()
 for f in paginas:
     h = f.read_text(); t = re.search("<title>(.*?)</title>", h)[1]; d = re.search('name="description" content="(.*?)"', h)[1]; titulos.add(t); descs.add(d)
     confere(len(t) <= 70 and 70 <= len(d) <= 165, f"{f.name}: título com {len(t)} letras e descrição com {len(d)}")
@@ -38,6 +38,8 @@ for f in paginas:
 confere(len(titulos) == len(descs) == len(paginas), "títulos e descrições sem repetição")
 mapa = [n.firstChild.data for n in xml.dom.minidom.parse(str(DOCS / "sitemap.xml")).getElementsByTagName("loc")]
 confere(sorted(m.rsplit("/", 1)[1] or "index" for m in mapa) == sorted(f.stem for f in paginas), "mapa do site com todas as páginas")
+
+confere("noindex" in (DOCS / "contrato.html").read_text() and "/painel" in (DOCS / "contrato.html").read_text(), "/contrato leva ao painel")
 
 # ---------- Worker (fica no projeto privado, ao lado deste) ----------
 WORKER = RAIZ.parent / "soulduo-contrato/orcamento"

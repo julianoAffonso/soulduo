@@ -366,6 +366,9 @@ def avulsos():
         "icons": [{"src": f"img/icone-{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)]}, ensure_ascii=False, indent=1) + "\n")
     # endereço antigo do Google Sites
     (SAIDA / "inicio.html").write_text(f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Soul Duo</title><link rel="canonical" href="{SITE}/"><meta http-equiv="refresh" content="0; url=./"></head><body><a href="./">Ir para o início</a></body></html>\n')
+    # atalho da dupla para o painel de contratos, que pede a conta do Google
+    painel = "https://soulduo-contrato.juliano-affonso.workers.dev/painel"
+    (SAIDA / "contrato.html").write_text(f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contratos | Soul Duo</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={painel}"></head><body><a href="{painel}">Abrir os contratos</a></body></html>\n')
     # a 404 pode aparecer em qualquer endereço, por isso não depende de outros arquivos
     (SAIDA / "404.html").write_text(f'''<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Página não encontrada | Soul Duo</title>
 <style>body{{margin:0;min-height:100vh;display:grid;place-content:center;padding:2rem;background:#121212;color:#fff;font:1.125rem/1.6 system-ui,sans-serif}}h1{{font-size:clamp(2rem,8vw,4rem);line-height:1;margin:0 0 1rem}}a{{color:#ff6257}}</style></head>
