@@ -1,6 +1,6 @@
 # Site do Soul Duo
 
-Site da dupla Soul Duo (pop e rock acústico): páginas prontas no GitHub Pages e o pedido de orçamento em um Worker do Cloudflare.
+Site da dupla Soul Duo (pop & rock acústico): páginas prontas no GitHub Pages e o pedido de orçamento em um Worker do Cloudflare.
 
 ## Como mudar
 

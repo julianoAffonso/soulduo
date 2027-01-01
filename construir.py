@@ -53,7 +53,7 @@ VIDEOS = [
     ("BK9IY5qfNW4", "Beds Are Burning", "Midnight Oil", "2022-11-04T10:05:21-07:00", 245),
 ]
 COMPILADO = ("hBPXJa87Aso", "Compilação ao vivo", "Vários artistas", "2022-11-04T11:47:45-07:00", 105)
-RESUMO = ("HtxygXbN0QM", "O melhor do pop e rock em versões acústicas", "Soul Duo", "2024-05-05T11:13:31-07:00", 379)
+RESUMO = ("HtxygXbN0QM", "O melhor do pop & rock em versões acústicas", "Soul Duo", "2024-05-05T11:13:31-07:00", 379)
 
 # em que segundo do vídeo principal começa cada música (os nomes aparecem escritos na tela)
 MOMENTOS = {"Everybody Wants to Rule the World": 5, "Camila, Camila": 33, "À Sua Maneira": 97, "It's a Heartache": 127, "Sonífera Ilha": 157, "Fullgás": 222,
@@ -74,7 +74,7 @@ PERGUNTAS = {
 EVENTOS = {
     "musica-para-casamento": dict(
         menu="Casamento", titulo="Música ao vivo para casamento em São Paulo e ABC | Soul Duo", h1="Música ao vivo para o seu casamento",
-        desc="Voz, violão e percussão na cerimônia, na recepção, no jantar e na festa. Pop e rock acústico para casamentos em São Paulo e no ABC. Peça um orçamento.",
+        desc="Voz, violão e percussão na cerimônia, na recepção, no jantar e na festa. Pop & rock acústico para casamentos em São Paulo e no ABC. Peça um orçamento.",
         chamada="Voz, violão e percussão, da cerimônia à festa.", tipo="Casamento",
         texto=["Vocês escolhem os momentos com música ao vivo e montamos o repertório com a cara do casal. O formato em dupla cabe tanto em um jantar para a família quanto em uma festa grande."],
         sub="Uma trilha para cada momento", blocos=[
@@ -85,7 +85,7 @@ EVENTOS = {
         faq=["cerimonia", "musica", "duracao", "som", "contrato"]),
     "musica-para-evento-corporativo": dict(
         menu="Evento corporativo", titulo="Música ao vivo para eventos corporativos em São Paulo | Soul Duo", h1="Música ao vivo para o evento da sua empresa",
-        desc="Dupla de pop e rock acústico para confraternizações e eventos corporativos em São Paulo e no ABC. Contrato formal, pontualidade e estrutura completa.",
+        desc="Dupla de pop & rock acústico para confraternizações e eventos corporativos em São Paulo e no ABC. Contrato formal, pontualidade e estrutura completa.",
         chamada="Contrato formal, pontualidade e estrutura completa.", tipo="Evento corporativo ou confraternização",
         texto=["Confraternização, coquetel ou jantar da equipe: a dupla ocupa pouco espaço e toca sucessos que atravessam gerações, dos anos 60 a 2010."],
         sub="Como encaixar no seu evento", blocos=[
@@ -95,20 +95,20 @@ EVENTOS = {
         faq=["contrato", "som", "duracao", "regiao", "preco"]),
     "musica-para-aniversario": dict(
         menu="Aniversário e festa", titulo="Música ao vivo para aniversário e festa em São Paulo e ABC | Soul Duo", h1="Música ao vivo para o seu aniversário",
-        desc="Leve uma dupla de pop e rock acústico para o seu aniversário ou festa particular em São Paulo e no ABC. Até 4 horas de música ao vivo.",
+        desc="Leve uma dupla de pop & rock acústico para o seu aniversário ou festa particular em São Paulo e no ABC. Até 4 horas de música ao vivo.",
         chamada="Comemore com voz, violão e percussão.", tipo="Aniversário ou festa particular",
         texto=["Em casa, no salão ou no bar de sempre: o formato em dupla se adapta ao espaço e ao orçamento. Se alguma música não pode faltar, conte para nós no pedido."],
         sub="Três caminhos para a sua festa", blocos=[
             ("Rock brasileiro", "Os refrões que a turma sabe de cor.", ["Tempo Perdido", "Sonífera Ilha", "Camila, Camila"]),
-            ("Clássicos dos anos 60 e 70", "Para quem cresceu com os discos.", ["A Hard Day's Night", "Honky Tonk Women", "Venus"]),
-            ("Anos 80 e 90", "Das pistas ao rock alternativo.", ["Take on Me", "Billie Jean", "What's Up?"])],
+            ("Anos 60, 70 e 80", "Clássicos que todas as idades conhecem.", ["A Hard Day's Night", "Have You Ever Seen the Rain", "Billie Jean"]),
+            ("Anos 90 e 2000", "Do rock alternativo ao pop das rádios.", ["What's Up?", "Use Somebody", "Vou Deixar"])],
         faq=["musica", "duracao", "som", "preco", "regiao"]),
 }
 
 # ---------- dados para os buscadores ----------
 BANDA = {
     "@type": ["MusicGroup", "LocalBusiness"], "@id": f"{SITE}/#soulduo", "name": "Soul Duo", "url": f"{SITE}/",
-    "description": "Dupla de pop e rock em versões acústicas para casamentos, aniversários, eventos corporativos e bares em São Paulo e no ABC.",
+    "description": "Dupla de pop & rock em versões acústicas para casamentos, aniversários, eventos corporativos e bares em São Paulo e no ABC.",
     "logo": f"{SITE}/img/icone-512.png", "image": f"{SITE}/img/dupla.jpg", "telephone": "+55-11-5196-0156", "email": EMAIL,
     "genre": ["Pop", "Rock", "Acústico"],
     "address": {"@type": "PostalAddress", "addressLocality": "São Paulo", "addressRegion": "SP", "addressCountry": "BR"},
@@ -208,7 +208,7 @@ def molde(slug, titulo, desc, corpo, ld, nome=""):
 <meta property="og:image" content="{SITE}/img/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Soul Duo: pop e rock acústico para o seu evento">
+<meta property="og:image:alt" content="Soul Duo: pop &amp; rock acústico para o seu evento">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -229,7 +229,7 @@ def molde(slug, titulo, desc, corpo, ld, nome=""):
 {corpo}
 </main>
 <footer class="faixa preto rodape"><div class="largura">
-<div><p class="nome">Soul Duo</p><p>Pop e rock em versões acústicas.<br>São Paulo e ABC.</p></div>
+<div><p class="nome">Soul Duo</p><p>Pop &amp; rock em versões acústicas.<br>São Paulo e ABC.</p></div>
 <div><h2>Contato</h2><ul><li><a href="{ZAP}">WhatsApp {FONE_TXT}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{INSTA}">Instagram</a></li><li><a href="{CANAL}">YouTube</a></li></ul></div>
 <div><h2>Eventos</h2><ul>{eventos}</ul></div>
 <p class="fim">© {ANO} Soul Duo</p></div></footer>
@@ -258,17 +258,17 @@ def inicio():
     destaque = ["Suspicious Minds", "Tempo Perdido", "Under Pressure", "Take on Me", "Camila, Camila", "Losing My Religion", "I Want to Break Free", "It's a Heartache", "Sonífera Ilha", "Everybody Wants to Rule the World",
                 "Fullgás", "Hey Tonight", "À Sua Maneira", "Come As You Are", "Por Onde Andei", "A Little Respect", "To Be With You", "Man in the Box", "Better Be Home Soon", "Beds Are Burning"]
     lista = "".join(musica(POR_NOME[n]) for n in destaque)
-    titulo = "Soul Duo | Pop e rock acústico para eventos em São Paulo e ABC"
+    titulo = "Soul Duo | Pop & rock acústico para eventos em São Paulo e ABC"
     desc = "Música ao vivo para casamentos, aniversários e eventos corporativos em São Paulo e no ABC. Clássicos dos anos 60 a 2010 com voz, violão e percussão."
     molde("", titulo, desc, f'''<section class="abre preto palco"><img class="foto" src="img/dupla.webp" srcset="img/dupla-800.webp 800w, img/dupla.webp 1280w" sizes="100vw" width="1280" height="720" alt="Marcos na percussão e Juliano no violão, tocando diante de uma parede vermelha" fetchpriority="high"><div class="largura">
-<div class="texto"><h1>Pop e rock em versões acústicas para o seu evento</h1>
+<div class="texto"><h1>Pop &amp; rock em versões acústicas para o seu evento</h1>
 <p class="chamada">Clássicos nacionais e internacionais dos anos 60 a 2010, com voz, violão e percussão. Em São Paulo e no ABC.</p>
 <div class="acoes"><a class="botao" href="fale-conosco">Solicitar orçamento {SETA}</a><a class="botao zap" href="{ZAP}">{ICONE_ZAP} Chamar no WhatsApp</a></div>
 <div class="extras"><a class="seta" href="#ouvir">Ouvir a dupla</a></div></div>
 </div></section>
 <section class="faixa"><div class="largura ouvir"><div><h2>Marcos e Juliano</h2>
 <p>Marcos canta e faz a percussão. Juliano toca violão e canta. Os dois têm trajetória em bares, casas noturnas e eventos de São Paulo e do ABC.</p>
-<p>Juntos, fazem versões acústicas de pop e rock com a qualidade de som de uma banda.</p></div>{foto("sofa", "(min-width: 60rem) 55vw, 100vw")}</div></section>
+<p>Juntos, fazem versões acústicas de pop &amp; rock com a qualidade de som de uma banda.</p></div>{foto("sofa", "(min-width: 60rem) 55vw, 100vw")}</div></section>
 <section class="cenas" aria-label="Fotos de shows" tabindex="0">{foto("javari")}{foto("voz")}{foto("mooca")}</section>
 <section class="faixa preto"><div class="largura"><h2 class="oculto">Repertório</h2>
 <p class="chamada">Toque em uma música para ver a nossa versão.</p>
@@ -282,20 +282,20 @@ def inicio():
 
 
 def videos():
-    titulo, desc = "Vídeos do Soul Duo: covers acústicos de pop e rock", "Assista ao Soul Duo tocando Queen, a-ha, R.E.M., Nirvana, Creedence e outros clássicos em versões acústicas, com voz, violão e percussão."
+    titulo, desc = "Vídeos do Soul Duo: covers acústicos de pop & rock", "Assista ao Soul Duo tocando Queen, a-ha, R.E.M., Nirvana, Creedence e outros clássicos em versões acústicas, com voz, violão e percussão."
     molde("videos", titulo, desc, f'''<section class="titulo preto palco"><div class="largura"><div><h1>Vídeos</h1><p class="chamada">Gravações de estúdio e ao vivo, com voz, violão e percussão.</p></div>{foto("voz", "38vw")}</div></section>
 <section class="faixa curta"><div class="largura">{video(RESUMO, True)}<h2 class="espaco">Covers acústicos</h2><div class="videos">{"".join(map(video, VIDEOS + [COMPILADO]))}</div>
 <p class="depois"><a class="seta" href="{CANAL}">Ver o canal no YouTube {SETA}</a></p></div></section>{final()}''', pagina_ld("videos", titulo, desc) + [video_ld(v) for v in [RESUMO] + VIDEOS + [COMPILADO]], "Vídeos")
 
 
 def repertorio():
-    titulo = f"Repertório do Soul Duo: {len(MUSICAS)} clássicos do pop e rock"
-    desc = "Beatles, Queen, a-ha, U2, Legião Urbana, Cássia Eller, Titãs e mais. Veja o repertório de pop e rock do Soul Duo, em versões com voz, violão e percussão."
+    titulo = f"Repertório do Soul Duo: {len(MUSICAS)} clássicos do pop & rock"
+    desc = "Beatles, Queen, a-ha, U2, Legião Urbana, Cássia Eller, Titãs e mais. Veja o repertório de pop & rock do Soul Duo, em versões com voz, violão e percussão."
     n = sum(m[2] == "nacional" for m in MUSICAS)
     ordem = sorted(MUSICAS, key=lambda m: re.sub(r"\W", "", __import__("unicodedata").normalize("NFD", m[0]).encode("ascii", "ignore").decode()).lower())
     itens = {"@type": "ItemList", "name": "Repertório do Soul Duo", "numberOfItems": len(ordem), "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "item": {"@type": "MusicComposition", "name": m[0]}} for i, m in enumerate(ordem)]}
-    molde("repertorio", titulo, desc, f'''<section class="titulo preto palco"><div class="largura"><div><h1>Repertório</h1><p class="chamada">Pop e rock nacional e internacional, dos anos 60 a 2010. Onde tem o sinal de tocar, você assiste à nossa versão.</p></div>{foto("mooca", "38vw")}</div></section>
+    molde("repertorio", titulo, desc, f'''<section class="titulo preto palco"><div class="largura"><div><h1>Repertório</h1><p class="chamada">Pop &amp; rock nacional e internacional, dos anos 60 a 2010. Onde tem o sinal de tocar, você assiste à nossa versão.</p></div>{foto("mooca", "38vw")}</div></section>
 <section class="faixa preto"><div class="largura">
 <div class="filtros"><div class="busca"><label for="busca">Buscar música ou artista</label><input id="busca" type="search" autocomplete="off"></div>
 <fieldset><legend class="oculto">Mostrar</legend><label><input type="radio" name="g" value="" checked><span>Todas ({len(ordem)})</span></label><label><input type="radio" name="g" value="nacional"><span>Nacionais ({n})</span></label><label><input type="radio" name="g" value="internacional"><span>Internacionais ({len(ordem) - n})</span></label></fieldset></div>
