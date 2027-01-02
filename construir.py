@@ -365,7 +365,8 @@ def orcamento():
 {opcoes("convidados", "Número aproximado de convidados", ["Até 50", "De 51 a 100", "De 101 a 200", "Mais de 200"])}
 <h2>Seu contato</h2>
 {campo("nome", "Nome completo", extra='autocomplete="name" maxlength="120"')}
-<div class="par alto">{campo("whatsapp", "WhatsApp com DDD", "tel", extra='autocomplete="tel-national" maxlength="25"')}{campo("email", "E-mail", "email", obrig=False, extra='autocomplete="email" maxlength="160"')}</div>
+<p class="obrig" id="contato">WhatsApp ou e-mail: preencha pelo menos um.</p>
+<div class="par alto">{campo("whatsapp", "WhatsApp com DDD", "tel", obrig=False, extra='autocomplete="tel-national" maxlength="25"').replace(" <i>(opcional)</i>", "")}{campo("email", "E-mail", "email", obrig=False, extra='autocomplete="email" maxlength="160"').replace(" <i>(opcional)</i>", "")}</div>
 <details class="mais"><summary><span>Mais detalhes <i>(opcional)</i></span><small>Nome do local, som, momentos do evento e músicas especiais.</small></summary>
 {campo("local", "Nome do local", obrig=False, extra='maxlength="120"')}
 {opcoes("ambiente", "Ambiente", ["Local fechado", "Ao ar livre", "A definir"], obrig=False)}
