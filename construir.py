@@ -12,7 +12,6 @@ API = (RAIZ / "conteudo/orcamento.txt").read_text().strip()
 FONE, FONE_TXT, EMAIL = "551151960156", "(11) 5196-0156", "oi@soulduo.com.br"
 INSTA, CANAL = "https://www.instagram.com/_soulduo/", "https://www.youtube.com/channel/UC963UqGzeW97DLnYmkCwj5w"
 LISTA = "https://open.spotify.com/playlist/4IQg83tN66cXUM7YmUhifU"
-ANO = datetime.date.today().year
 e = html.escape
 
 
@@ -71,6 +70,19 @@ PERGUNTAS = {
     "cerimonia": ("Vocês tocam na cerimônia de casamento?", "Sim. No pedido você marca os momentos com música ao vivo: cerimônia, recepção, jantar e festa."),
 }
 
+# elogios de verdade, de outras pessoas, com as palavras delas: (texto, quem, onde, endereço)
+ELOGIOS = [
+    ("Eu recomendo… vcs já são cartas marcadas em nossos eventos", "Clau R.", "Instagram", "https://www.instagram.com/_soulduo/p/CmRnxIUrRr4/"),
+    ("Parabéns ao Soul Duo pela música ao vivo no sábado, recomendamos!!", "André L.", "Google", "https://www.google.com/maps/search/?api=1&query=Santa+Augusta+Bar&query_place_id=ChIJA05vCTVZzpQR80hhCc3f2to"),
+    ("É sempre um presente estar com vocês e ouvir o melhor da música.", "Ro S.", "Instagram", "https://www.instagram.com/_soulduo/p/CvYoVLWMAEx/"),
+    ("Vcs já são família", "Andrea O.", "Instagram", "https://www.instagram.com/_soulduo/p/CmRnxIUrRr4/"),
+    ("Legal! Doses boas de música de qualidade", "Ro S.", "Instagram", "https://www.instagram.com/_soulduo/reel/CvZ4__IM-a3/"),
+    ("Vcs são feras", "Clau R.", "Instagram", "https://www.instagram.com/_soulduo/reel/Cpl2y2KD7BI/"),
+    ("Apoio porque vcs são demais!", "Ro S.", "Instagram", "https://www.instagram.com/_soulduo/reel/Cpl2y2KD7BI/"),
+    ("Vcs são toppppp", "Clau R.", "Instagram", "https://www.instagram.com/_soulduo/reel/C6mPIuyS7FS/"),
+    ("sempre um super-prazer estar com vocês", "Ro S.", "Instagram", "https://www.instagram.com/_soulduo/reel/Cvav7FFMKM_/"),
+]
+
 EVENTOS = {
     "musica-para-casamento": dict(
         menu="Casamento", titulo="Música ao vivo para casamento em São Paulo e ABC | Soul Duo", h1="Música ao vivo para o seu casamento",
@@ -110,6 +122,7 @@ BANDA = {
     "@type": ["MusicGroup", "LocalBusiness"], "@id": f"{SITE}/#soulduo", "name": "Soul Duo", "url": f"{SITE}/",
     "description": "Dupla de pop & rock em versões acústicas para casamentos, aniversários, eventos corporativos e bares em São Paulo e no ABC.",
     "logo": f"{SITE}/img/icone-512.png", "image": f"{SITE}/img/dupla.jpg", "telephone": "+55-11-5196-0156", "email": EMAIL,
+    "disambiguatingDescription": "Dupla paulistana formada por Marcos (voz e percussão) e Juliano (violão e voz). Não tem ligação com outros grupos de nome parecido.",
     "genre": ["Pop", "Rock", "Acústico"],
     "address": {"@type": "PostalAddress", "addressLocality": "São Paulo", "addressRegion": "SP", "addressCountry": "BR"},
     "areaServed": [{"@type": "City", "name": c} for c in ("São Paulo", "Santo André", "São Bernardo do Campo", "São Caetano do Sul")],
@@ -174,11 +187,15 @@ def faq(chaves):
         f"<details><summary>{e(PERGUNTAS[c][0])}</summary><p>{e(PERGUNTAS[c][1])}</p></details>" for c in chaves) + "</div></div></section>"
 
 
+def elogio():
+    return '<section class="faixa elogio"><div class="largura"><div class="topofalas"><h2>O que dizem da dupla</h2></div><div class="falas" tabindex="0" role="region" aria-label="Elogios ao Soul Duo">' + "".join(
+        f'<a href="{e(u)}" target="_blank" rel="noopener"><q>{e(t)}</q><b>{e(q)} - {e(o)}<span class="oculto"> (abre em outra aba)</span></b></a>' for t, q, o, u in ELOGIOS) + "</div></div></section>"
+
+
 def final(tipo=""):
     q = f"?evento={urllib.parse.quote(tipo)}" if tipo else ""
-    return f'''<section class="faixa"><div class="largura final"><div><h2>Vamos tocar no seu evento?</h2><p>Conte a data e o lugar, e enviamos uma proposta.</p>
-<div class="acoes"><a class="botao preto" href="fale-conosco{q}">Solicitar orçamento {SETA}</a><a class="botao zap" href="{ZAP}">{ICONE_ZAP} Chamar no WhatsApp</a></div></div>
-<img class="selo" src="img/soul-duo.webp" width="470" height="500" alt="" loading="lazy"></div></section>'''
+    return f'''<section class="faixa final"><div class="largura"><div><h2>Vamos tocar no seu evento?</h2><p>Conte a data e o lugar, e enviamos uma proposta.</p>
+<div class="acoes"><a class="botao preto" href="fale-conosco{q}">Solicitar orçamento {SETA}</a><a class="botao zap" href="{ZAP}">{ICONE_ZAP} Chamar no WhatsApp</a></div></div></div></section>'''
 
 
 def molde(slug, titulo, desc, corpo, ld, nome=""):
@@ -223,16 +240,16 @@ def molde(slug, titulo, desc, corpo, ld, nome=""):
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo"><div class="largura">
-<a class="marca" href="./"><img src="img/soul-duo-pequeno.webp" width="135" height="144" alt="Soul Duo, início"></a>
+<a class="marca" href="./"><picture><source media="(min-width: 48rem)" srcset="img/nome.svg" width="4015" height="802"><img src="img/nome-empilhado.svg" width="2085" height="1650" alt="Soul Duo, início"></picture></a>
 <nav aria-label="Principal">{menu}</nav></div></header>
 <main id="conteudo">
 {corpo}
 </main>
 <footer class="faixa preto rodape"><div class="largura">
-<div><p class="nome">Soul Duo</p><p>Pop &amp; rock em versões acústicas.<br>São Paulo e ABC.</p></div>
+<div><img class="logo" src="img/nome.svg" width="4015" height="802" alt="Soul Duo" loading="lazy"><p>Pop &amp; rock em versões acústicas.<br>São Paulo e ABC.</p></div>
 <div><h2>Contato</h2><ul><li><a href="{ZAP}">WhatsApp {FONE_TXT}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{INSTA}">Instagram</a></li><li><a href="{CANAL}">YouTube</a></li></ul></div>
 <div><h2>Eventos</h2><ul>{eventos}</ul></div>
-<p class="fim">© {ANO} Soul Duo</p></div></footer>
+<p class="fim">© Soul Duo</p></div></footer>
 </body>
 </html>
 '''
@@ -241,11 +258,11 @@ def molde(slug, titulo, desc, corpo, ld, nome=""):
 
 # ---------- páginas ----------
 FOTOS = {  # nome: (largura, altura, descrição)
-    "sofa": (1186, 591, "Juliano e Marcos sentados em um sofá, em um bar com placas antigas na parede"),
-    "javari": (1186, 1110, "Marcos canta na bateria e Juliano toca guitarra em um show à noite, com luz roxa"),
-    "mooca": (1186, 1110, "Marcos na percussão e Juliano no violão em um espaço com paredes de grafite"),
-    "voz": (1186, 1186, "Marcos canta ao microfone, com Juliano no violão ao fundo"),
-    "festa": (1186, 1134, "Marcos na percussão e Juliano no violão, tocando em uma festa"),
+    "sofa": (1600, 955, "Juliano e Marcos sentados em um sofá, em um bar com placas antigas na parede"),
+    "javari": (1600, 1497, "Marcos canta na bateria e Juliano toca guitarra em um show à noite, com luz roxa"),
+    "mooca": (1600, 1497, "Marcos na percussão e Juliano no violão em um espaço com paredes de grafite"),
+    "voz": (1600, 1600, "Marcos canta ao microfone, com Juliano no violão ao fundo"),
+    "festa": (1600, 1530, "Marcos na percussão e Juliano no violão, tocando em uma festa"),
 }
 
 
@@ -260,24 +277,25 @@ def inicio():
     lista = "".join(musica(POR_NOME[n]) for n in destaque)
     titulo = "Soul Duo | Pop & rock acústico para eventos em São Paulo e ABC"
     desc = "Música ao vivo para casamentos, aniversários e eventos corporativos em São Paulo e no ABC. Clássicos dos anos 60 a 2010 com voz, violão e percussão."
-    molde("", titulo, desc, f'''<section class="abre preto palco"><img class="foto" src="img/dupla.webp" srcset="img/dupla-800.webp 800w, img/dupla.webp 1280w" sizes="100vw" width="1280" height="720" alt="Marcos na percussão e Juliano no violão, tocando diante de uma parede vermelha" fetchpriority="high"><div class="largura">
-<div class="texto"><h1>Pop &amp; rock em versões acústicas para o seu evento</h1>
+    molde("", titulo, desc, f'''<section class="abre preto palco"><img class="foto" src="img/dupla.webp" srcset="img/dupla-800.webp 800w, img/dupla.webp 1280w, img/dupla-2400.webp 2400w" sizes="100vw" width="1280" height="720" alt="Marcos na percussão e Juliano no violão, tocando diante de uma parede vermelha" fetchpriority="high"><div class="largura">
+<div class="texto"><h1><span>Pop &amp; rock</span> em versões acústicas para o seu evento</h1>
 <p class="chamada">Clássicos nacionais e internacionais dos anos 60 a 2010, com voz, violão e percussão. Em São Paulo e no ABC.</p>
 <div class="acoes"><a class="botao" href="fale-conosco">Solicitar orçamento {SETA}</a><a class="botao zap" href="{ZAP}">{ICONE_ZAP} Chamar no WhatsApp</a></div>
 <div class="extras"><a class="seta" href="#ouvir">Ouvir a dupla</a></div></div>
 </div></section>
-<section class="faixa"><div class="largura ouvir"><div><h2>Marcos e Juliano</h2>
+<section class="faixa preto" id="ouvir"><div class="largura"><h2>Assista</h2>{video(RESUMO, True)}<div class="videos tres">{"".join(map(video, VIDEOS[:3]))}</div>
+<p class="depois"><a class="seta" href="videos">Ver todos os vídeos {SETA}</a></p></div></section>
+<section class="faixa"><div class="largura"><h2>Casamentos, festas, empresas e bares</h2>
+<p class="chamada">Até 4 horas de música ao vivo, com estrutura completa, pontualidade e contrato formal.</p>
+<ul class="cartazes">{"".join(f'<li><a href="{s}">{foto(f, "(min-width: 60rem) 40vw, 100vw")}<span>{e(EVENTOS[s]["menu"])}</span></a></li>' for s, f in (("musica-para-casamento", "voz"), ("musica-para-aniversario", "festa"), ("musica-para-evento-corporativo", "mooca")))}</ul></div></section>
+{elogio()}
+<section class="faixa"><div class="largura ouvir quem"><div><h2>Marcos e Juliano</h2>
 <p>Marcos canta e faz a percussão. Juliano toca violão e canta. Os dois têm trajetória em bares, casas noturnas e eventos de São Paulo e do ABC.</p>
-<p>Juntos, fazem versões acústicas de pop &amp; rock com a qualidade de som de uma banda.</p></div>{foto("sofa", "(min-width: 60rem) 55vw, 100vw")}</div></section>
-<section class="cenas" aria-label="Fotos de shows" tabindex="0">{foto("javari")}{foto("voz")}{foto("mooca")}</section>
+<p>Juntos, fazem versões acústicas de pop &amp; rock com a qualidade de som de uma banda.</p></div><div class="par-fotos">{foto("sofa", "(min-width: 60rem) 55vw, 100vw")}{foto("javari", "(min-width: 60rem) 28vw, 60vw")}</div></div></section>
 <section class="faixa preto"><div class="largura"><h2 class="oculto">Repertório</h2>
 <p class="chamada">Toque em uma música para ver a nossa versão.</p>
 <ul class="parede">{lista}</ul>
 <p class="depois"><a class="seta" href="repertorio">Ver o repertório completo {SETA}</a></p></div></section>
-<section class="faixa" id="ouvir"><div class="largura"><h2>Assista</h2>{video(RESUMO, True)}<div class="videos tres">{"".join(map(video, VIDEOS[:3]))}</div>
-<p class="depois"><a class="seta" href="videos">Ver todos os vídeos {SETA}</a></p></div></section>
-<section class="faixa claro"><div class="largura"><h2 class="frase">Tocamos em <a href="musica-para-casamento">casamentos</a>, <a href="musica-para-aniversario">aniversários</a>, <a href="musica-para-evento-corporativo">eventos corporativos</a> e bares.</h2>
-<p class="depois">Até 4 horas de música ao vivo, com estrutura completa, pontualidade e contrato formal.</p></div></section>
 {final()}''', pagina_ld("", titulo, desc) + [video_ld(RESUMO)])
 
 
@@ -310,10 +328,12 @@ def evento(slug, v):
     blocos = "".join(f'<li><h3>{e(t)}</h3><p>{e(d)}</p><ul class="exemplos">{"".join(f"<li>{e(POR_NOME[m][0])} <small>{e(POR_NOME[m][1])}</small></li>" for m in ms)}</ul></li>' for t, d, ms in v["blocos"])
     q = urllib.parse.quote(v["tipo"])
     serv = {"@type": "Service", "name": v["h1"], "serviceType": "Música ao vivo", "description": v["desc"], "provider": {"@id": f"{SITE}/#soulduo"}, "areaServed": BANDA["areaServed"], "url": f"{SITE}/{slug}"}
-    molde(slug, v["titulo"], v["desc"], f'''<section class="titulo preto palco"><div class="largura"><div><h1>{e(v["h1"])}</h1><p class="chamada">{e(v["chamada"])}</p>
+    molde(slug, v["titulo"], v["desc"], f'''<section class="titulo preto palco comfoto"><div class="largura"><div><h1>{e(v["h1"])}</h1><p class="chamada">{e(v["chamada"])}</p>
 <div class="acoes"><a class="botao" href="fale-conosco?evento={q}">Solicitar orçamento {SETA}</a><a class="botao contorno" href="videos">Ver vídeos</a></div></div>{foto("javari", "38vw")}</div></section>
 <section class="faixa preto"><div class="largura"><div class="cabeca"><h2>{e(v["sub"])}</h2>{"".join(f"<p>{e(t)}</p>" for t in v["texto"])}</div><ul class="momentos">{blocos}</ul>
 <p class="depois"><a class="seta" href="repertorio">Ver o repertório completo {SETA}</a></p></div></section>
+<section class="faixa"><div class="largura"><h2>Assista</h2>{video(RESUMO, True)}</div></section>
+{elogio()}
 <section class="faixa"><div class="largura ouvir"><div><h2>Como contratar</h2><ol class="passos"><li>Conte a data, o local e a duração no pedido de orçamento.</li><li>Receba uma proposta feita para o seu evento.</li><li>Feche com contrato formal.</li></ol></div>{foto({"Casamento": "voz", "Aniversário ou festa particular": "festa"}.get(v["tipo"], "mooca"), "(min-width: 60rem) 55vw, 100vw")}</div></section>
 {faq(v["faq"])}{final(v["tipo"])}''', pagina_ld(slug, v["titulo"], v["desc"]) + [serv, faq_ld(v["faq"])], v["menu"])
 
@@ -339,19 +359,21 @@ def orcamento():
 <p class="obrig">Os campos com <b>*</b> são obrigatórios.</p>
 <h2>O evento</h2>
 {opcoes("evento", "Tipo de evento", ["Aniversário ou festa particular", "Casamento", "Evento corporativo ou confraternização", "Bar, restaurante ou casa de shows", "Outro"])}
-<div class="par">{campo("data", "Data do evento", "date")}{campo("hora", "Início da apresentação", "time")}</div>
+<div class="par alto"><div>{campo("data", "Data do evento", "date").replace(" required", "")}<label class="marca-sim"><input type="checkbox" name="semdata" value="sim"><span>Ainda não sei a data</span></label></div>{campo("hora", "Início da apresentação", "time", obrig=False)}</div>
 {opcoes("duracao", "Duração da apresentação", ["1 hora", "2 horas", "3 horas", "4 horas", "A definir"])}
-<div class="par">{campo("cidade", "Cidade e bairro", dica="Exemplo: São Paulo, Pinheiros.", extra='maxlength="120"')}{campo("local", "Nome do local", obrig=False, dica="Se já estiver definido.", extra='maxlength="120"')}</div>
+{campo("cidade", "Cidade e bairro", dica="Exemplo: São Paulo, Pinheiros.", extra='maxlength="120"')}
 {opcoes("convidados", "Número aproximado de convidados", ["Até 50", "De 51 a 100", "De 101 a 200", "Mais de 200"])}
-<h2>A apresentação</h2>
+<h2>Seu contato</h2>
+{campo("nome", "Nome completo", extra='autocomplete="name" maxlength="120"')}
+<div class="par alto">{campo("whatsapp", "WhatsApp com DDD", "tel", extra='autocomplete="tel-national" maxlength="25"')}{campo("email", "E-mail", "email", obrig=False, extra='autocomplete="email" maxlength="160"')}</div>
+<details class="mais"><summary><span>Mais detalhes <i>(opcional)</i></span><small>Nome do local, som, momentos do evento e músicas especiais.</small></summary>
+{campo("local", "Nome do local", obrig=False, extra='maxlength="120"')}
 {opcoes("ambiente", "Ambiente", ["Local fechado", "Ao ar livre", "A definir"], obrig=False)}
 {opcoes("momentos", "Momentos com música ao vivo", ["Recepção", "Cerimônia", "Jantar", "Festa"], "checkbox", False, "Marque quantos quiser.")}
 {opcoes("som", "O local tem equipamento de som?", ["Sim", "Não", "Não sei informar"], obrig=False)}
-<div class="campo"><label for="obs">Observações <i>(opcional)</i></label><small id="d-obs">Músicas especiais, horários ou outras informações importantes.</small><textarea id="obs" name="obs" rows="4" maxlength="2000" aria-describedby="d-obs"></textarea></div>
-<h2>Seu contato</h2>
-{campo("nome", "Nome completo", extra='autocomplete="name" maxlength="120"')}
-<div class="par alto">{campo("whatsapp", "WhatsApp com DDD", "tel", extra='autocomplete="tel-national" maxlength="25"')}{campo("email", "E-mail", "email", extra='autocomplete="email" maxlength="160"')}</div>
 {campo("empresa", "Empresa ou organização", obrig=False, dica="Para evento corporativo, ou se você for cerimonialista ou produtor.", extra='autocomplete="organization" maxlength="120"')}
+<div class="campo"><label for="obs">Observações <i>(opcional)</i></label><small id="d-obs">Músicas especiais, horários ou outras informações importantes.</small><textarea id="obs" name="obs" rows="4" maxlength="2000" aria-describedby="d-obs"></textarea></div>
+</details>
 <div class="mel" aria-hidden="true"><label for="site">Não preencha</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
 <p class="miudo">Usamos estes dados para preparar a proposta e falar com você sobre o evento.</p>
 <button class="botao" type="submit">Enviar pedido {SETA}</button><p id="resposta" role="alert"></p>
@@ -367,6 +389,35 @@ def avulsos():
         f"<url><loc>{SITE}/{s}</loc><lastmod>{hoje}</lastmod></url>\n" for s, _ in slugs) + "</urlset>\n")
     (SAIDA / "CNAME").write_text(SITE.split("//")[1] + "\n")  # o domínio no GitHub Pages
     (SAIDA / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    # resumo em texto puro para assistentes de IA; sai dos mesmos dados das páginas
+    eventos = "\n".join(f"- [{v['menu']}]({SITE}/{k}): {v['desc']}" for k, v in EVENTOS.items())
+    respostas = "\n\n".join(f"### {p}\n\n{r}" for p, r in PERGUNTAS.values())
+    (SAIDA / "llms.txt").write_text(f"""# Soul Duo
+
+> {BANDA["description"]}
+
+{BANDA["disambiguatingDescription"]}
+
+- Formação: voz, violão e percussão
+- Onde toca: {", ".join(c["name"] for c in BANDA["areaServed"])}
+- Repertório: {len(MUSICAS)} músicas nacionais e internacionais, dos anos 60 a 2010
+- Pedido de orçamento: {SITE}/fale-conosco
+- Instagram: {INSTA}
+- YouTube: {CANAL}
+
+## Eventos
+
+{eventos}
+
+## Mais páginas
+
+- [Repertório completo]({SITE}/repertorio)
+- [Vídeos]({SITE}/videos)
+
+## Perguntas frequentes
+
+{respostas}
+""")
     (SAIDA / "site.webmanifest").write_text(json.dumps({"name": "Soul Duo", "short_name": "Soul Duo", "lang": "pt-BR", "start_url": "./", "display": "browser", "background_color": "#121212", "theme_color": "#121212",
         "icons": [{"src": f"img/icone-{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)]}, ensure_ascii=False, indent=1) + "\n")
     # endereço antigo do Google Sites

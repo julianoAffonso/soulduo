@@ -28,6 +28,15 @@
   }
   troca('[data-spotify]', a => janela(`https://open.spotify.com/embed/playlist/${a.dataset.spotify}`, 'Playlist do repertório no Spotify'));
 
+  // ---------- elogios: os botões só existem com JavaScript; sem ele, a fila continua passando com o dedo ----------
+  $$('.falas').forEach(f => {
+    const s = document.createElement('div'), seta = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'; s.className = 'setas';
+    const passo = () => f.children[1].offsetLeft - f.children[0].offsetLeft, suave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    const [volta, vai] = [['Elogio anterior', -1], ['Próximo elogio', 1]].map(([nome, lado]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', nome); b.innerHTML = seta; b.addEventListener('click', () => f.scrollTo({ left: (Math.round(f.scrollLeft / passo()) + lado) * passo(), behavior: suave })); s.append(b); return b; });
+    const marca = () => { volta.setAttribute('aria-disabled', f.scrollLeft < 8); vai.setAttribute('aria-disabled', f.scrollLeft + f.clientWidth > f.scrollWidth - 8); };
+    f.addEventListener('scroll', marca, { passive: true }); addEventListener('resize', marca); f.previousElementSibling.append(s); marca();
+  });
+
   // ---------- pedido de orçamento ----------
   const form = $('#pedido'); if (!form) return;
   form.noValidate = true;
@@ -56,10 +65,10 @@
   };
   form.email.addEventListener('input', oferece); form.email.addEventListener('change', () => { form.email.value = form.email.value.trim().toLowerCase(); });
 
-  const MSG = { evento: 'Escolha o tipo de evento.', data: 'Informe a data do evento.', hora: 'Informe o horário de início.', duracao: 'Escolha a duração.', cidade: 'Informe a cidade e o bairro.', convidados: 'Escolha o número de convidados.', nome: 'Informe o seu nome.', whatsapp: 'Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.', email: 'Informe um e-mail válido, por exemplo nome@exemplo.com.' };
+  const MSG = { evento: 'Escolha o tipo de evento.', data: 'Informe a data ou marque que ainda não sabe.', duracao: 'Escolha a duração.', cidade: 'Informe a cidade e o bairro.', convidados: 'Escolha o número de convidados.', nome: 'Informe o seu nome.', whatsapp: 'Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.', email: 'Informe um e-mail válido, por exemplo nome@exemplo.com.' };
   const problema = nome => {
     const c = form.elements[nome], v = (c.value || '').trim();
-    if (!v) return MSG[nome];
+    if (!v) return nome === 'email' || nome === 'data' && form.semdata.checked ? '' : MSG[nome];
     if (nome === 'data' && v < form.data.min) return 'Escolha uma data a partir de hoje.';
     if (nome === 'whatsapp' && !/^(55)?[1-9][1-9](9\d{8}|[2-8]\d{7})$/.test(v.replace(/\D/g, ''))) return MSG[nome];
     if (nome === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return MSG[nome];
@@ -68,10 +77,14 @@
   const mostra = (nome, m) => { $('#e-' + nome).textContent = m; const c = form.elements[nome]; if (c instanceof RadioNodeList) c[0].closest('fieldset').classList.toggle('ruim', !!m); else c.setAttribute('aria-invalid', !!m); return m; };
   for (const nome in MSG) { const c = form.elements[nome], l = c instanceof RadioNodeList ? [...c] : [c]; l.forEach(x => { x.addEventListener('change', () => mostra(nome, problema(nome))); }); }
 
+  // sem data definida, o campo da data fica desligado
+  const semData = () => { form.data.disabled = form.semdata.checked; if (form.semdata.checked) { form.data.value = ''; mostra('data', ''); } };
+  form.semdata.addEventListener('change', semData); semData();
+
   const dados = () => {
-    const f = new FormData(form), d = Object.fromEntries(f); d.momentos = f.getAll('momentos'); return d;
+    const f = new FormData(form), d = Object.fromEntries(f); d.momentos = f.getAll('momentos'); delete d.semdata; return d;
   };
-  const recado = d => ['Olá! Quero um orçamento do Soul Duo.', `Evento: ${d.evento}`, `Data: ${d.data.split('-').reverse().join('/')} às ${d.hora}`, `Duração: ${d.duracao}`, `Local: ${[d.cidade, d.local].filter(Boolean).join(', ')}`, `Convidados: ${d.convidados}`, d.obs, `Nome: ${d.nome}`].filter(Boolean).join('\n');
+  const recado = d => ['Olá! Quero um orçamento do Soul Duo.', `Evento: ${d.evento}`, `Data: ${d.data ? d.data.split('-').reverse().join('/') : 'a definir'}${d.hora ? ' às ' + d.hora : ''}`, `Duração: ${d.duracao}`, `Local: ${[d.cidade, d.local].filter(Boolean).join(', ')}`, `Convidados: ${d.convidados}`, d.obs, `Nome: ${d.nome}`].filter(Boolean).join('\n');
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
     const b = $('[type=submit]', form), r = $('#resposta'); if (b.getAttribute('aria-busy') === 'true') return;
